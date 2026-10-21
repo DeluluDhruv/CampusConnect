@@ -1,0 +1,16 @@
+{
+  "dataset_version": "synthetic_v1.0",
+  "generator_version": "1.0",
+  "seed": 42,
+  "source": "synthetic_generated",
+  "real_student_data": false,
+  "sets_per_type": 3,
+  "split_share": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "report_count": 374,
+  "reports_csv_sha256": "4bc5c90a16c007d290b47691c1ec79d1fbfa73cd51933ec18b74930d7919f960",
+  "note": "All reports are invented. Results on this data do not show real-world performance."
+}

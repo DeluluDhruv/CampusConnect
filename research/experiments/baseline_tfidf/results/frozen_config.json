@@ -1,0 +1,76 @@
+{
+  "dataset": {
+    "file": "research/datasets/lost_found/synthetic_v1/reports.csv",
+    "sha256": "4bc5c90a16c007d290b47691c1ec79d1fbfa73cd51933ec18b74930d7919f960"
+  },
+  "date_window": {
+    "max_lag": 4,
+    "min_lag": 0,
+    "n_training_matches": 124
+  },
+  "environment": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.14.3",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "fitted_on": "train split only",
+  "location_weight": 0.0,
+  "location_weight_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5
+  ],
+  "location_weight_rule": "highest validation MRR; ties go to the smaller weight",
+  "location_weight_validation_mrr": {
+    "0.0": 0.9047619047619048,
+    "0.05": 0.9047619047619048,
+    "0.1": 0.9047619047619048,
+    "0.15": 0.9047619047619048,
+    "0.2": 0.9047619047619048,
+    "0.25": 0.9047619047619048,
+    "0.3": 0.9047619047619048,
+    "0.35": 0.9047619047619048,
+    "0.4": 0.8869047619047619,
+    "0.45": 0.8869047619047619,
+    "0.5": 0.8869047619047619
+  },
+  "protocol_version": "1.0",
+  "seed": 42,
+  "text_fields": [
+    "title",
+    "description"
+  ],
+  "tfidf_settings": {
+    "idf": "smooth (scikit-learn default)",
+    "ngram_range": [
+      1,
+      1
+    ],
+    "norm": "l2",
+    "stop_words": null,
+    "sublinear_tf": false,
+    "tokens": "words of 2+ letters/digits after normalisation"
+  },
+  "threshold_rule": "best F1 over all lost x found validation pairs; cut-off = midpoint between neighbouring scores; ties go to the higher cut-off",
+  "thresholds": {
+    "keyword_overlap": 0.1225,
+    "tfidf_text": 0.3148316453052678,
+    "tfidf_text+category": 0.3148316453052678,
+    "tfidf_text+category+date": 0.09694687198316629,
+    "tfidf_text+category+date+location": 0.09694687198316629
+  },
+  "tuned_using_splits": [
+    "train",
+    "validation"
+  ]
+}

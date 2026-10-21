@@ -1,0 +1,77 @@
+{
+  "reports": 374,
+  "item_groups": 182,
+  "confusable_sets": 75,
+  "by_split": {
+    "train": {
+      "reports": 235,
+      "lost": 98,
+      "found": 137,
+      "item_groups": 111,
+      "confusable_sets": 45,
+      "completeness": {
+        "complete": 147,
+        "short": 39,
+        "no_attributes": 23,
+        "no_description": 26
+      },
+      "pairs": {
+        "easy_negative": 13110,
+        "found_without_match": 13,
+        "hard_negative": 192,
+        "lost_without_match": 13,
+        "match": 124
+      }
+    },
+    "validation": {
+      "reports": 72,
+      "lost": 31,
+      "found": 41,
+      "item_groups": 36,
+      "confusable_sets": 15,
+      "completeness": {
+        "no_attributes": 13,
+        "no_description": 8,
+        "complete": 44,
+        "short": 7
+      },
+      "pairs": {
+        "easy_negative": 1185,
+        "found_without_match": 5,
+        "hard_negative": 50,
+        "lost_without_match": 3,
+        "match": 36
+      }
+    },
+    "test": {
+      "reports": 67,
+      "lost": 31,
+      "found": 36,
+      "item_groups": 35,
+      "confusable_sets": 15,
+      "completeness": {
+        "no_attributes": 13,
+        "complete": 42,
+        "short": 6,
+        "no_description": 6
+      },
+      "pairs": {
+        "easy_negative": 1041,
+        "found_without_match": 4,
+        "hard_negative": 43,
+        "lost_without_match": 6,
+        "match": 32
+      }
+    }
+  },
+  "categories": {
+    "Bags / Wallets": 37,
+    "Keys": 38,
+    "ID / Cards": 46,
+    "Electronics": 109,
+    "Clothing / Accessories": 48,
+    "Other": 41,
+    "Water bottles / Lunch boxes": 28,
+    "Books / Notes": 27
+  }
+}

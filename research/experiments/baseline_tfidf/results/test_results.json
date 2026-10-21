@@ -1,0 +1,446 @@
+{
+  "n_candidates": 36,
+  "n_queries": 31,
+  "rerun_of_an_earlier_test_evaluation": false,
+  "split": "test",
+  "variants": {
+    "keyword_overlap": {
+      "first_wrong_candidate_kinds": {
+        "correct": 13,
+        "easy_negative_first": 6,
+        "hard_negative_first": 6
+      },
+      "pair_counts": {
+        "easy_negatives": 1041,
+        "hard_negatives": 43,
+        "pairs": 1116,
+        "true_matches": 32
+      },
+      "ranking": {
+        "confidence_95_by_family": {
+          "mrr": [
+            0.5096,
+            0.7904
+          ],
+          "recall_at_3": [
+            0.5652,
+            0.8696
+          ],
+          "top1_accuracy": [
+            0.3478,
+            0.7085
+          ]
+        },
+        "mrr": 0.6427777777777777,
+        "n_families": 14,
+        "n_queries": 25,
+        "queries_without_true_match_excluded": 6,
+        "recall_at_3": 0.72,
+        "top1_accuracy": 0.52
+      },
+      "suggestion_decision": {
+        "correct_suggestions": 13,
+        "false_alarms": 4,
+        "precision": 0.48148148148148145,
+        "queries": 31,
+        "queries_without_match": 6,
+        "recall": 0.52,
+        "suggestions_made": 27,
+        "tau": 0.1225
+      },
+      "threshold": {
+        "classification_report": "              precision    recall  f1-score   support\n\n not a match       0.99      0.95      0.97      1084\n       match       0.26      0.66      0.38        32\n\n    accuracy                           0.94      1116\n   macro avg       0.63      0.80      0.67      1116\nweighted avg       0.97      0.94      0.95      1116\n",
+        "confusion_matrix": [
+          [
+            1025,
+            59
+          ],
+          [
+            11,
+            21
+          ]
+        ],
+        "confusion_matrix_layout": "[[true negative, false positive], [false negative, true positive]]",
+        "f1": 0.37500000000000006,
+        "false_positives_that_are_easy_negatives": 43,
+        "false_positives_that_are_hard_negatives": 16,
+        "fn": 11,
+        "fp": 59,
+        "precision": 0.2625,
+        "recall": 0.65625,
+        "tau": 0.1225,
+        "tn": 1025,
+        "tp": 21
+      },
+      "top1_by_query_completeness": {
+        "complete": {
+          "n_queries": 13,
+          "top1_accuracy": 0.6153846153846154
+        },
+        "no_attributes": {
+          "n_queries": 7,
+          "top1_accuracy": 0.2857142857142857
+        },
+        "no_description": {
+          "n_queries": 1,
+          "top1_accuracy": 1.0
+        },
+        "short": {
+          "n_queries": 4,
+          "top1_accuracy": 0.5
+        }
+      },
+      "variant": "keyword_overlap"
+    },
+    "tfidf_text": {
+      "first_wrong_candidate_kinds": {
+        "correct": 14,
+        "easy_negative_first": 4,
+        "hard_negative_first": 7
+      },
+      "pair_counts": {
+        "easy_negatives": 1041,
+        "hard_negatives": 43,
+        "pairs": 1116,
+        "true_matches": 32
+      },
+      "ranking": {
+        "confidence_95_by_family": {
+          "mrr": [
+            0.5158,
+            0.8047
+          ],
+          "recall_at_3": [
+            0.5714,
+            0.875
+          ],
+          "top1_accuracy": [
+            0.4,
+            0.7391
+          ]
+        },
+        "mrr": 0.6566107576633893,
+        "n_families": 14,
+        "n_queries": 25,
+        "queries_without_true_match_excluded": 6,
+        "recall_at_3": 0.72,
+        "top1_accuracy": 0.56
+      },
+      "suggestion_decision": {
+        "correct_suggestions": 11,
+        "false_alarms": 3,
+        "precision": 0.5,
+        "queries": 31,
+        "queries_without_match": 6,
+        "recall": 0.44,
+        "suggestions_made": 22,
+        "tau": 0.3148316453052678
+      },
+      "threshold": {
+        "classification_report": "              precision    recall  f1-score   support\n\n not a match       0.99      0.98      0.98      1084\n       match       0.40      0.53      0.45        32\n\n    accuracy                           0.96      1116\n   macro avg       0.69      0.75      0.72      1116\nweighted avg       0.97      0.96      0.97      1116\n",
+        "confusion_matrix": [
+          [
+            1058,
+            26
+          ],
+          [
+            15,
+            17
+          ]
+        ],
+        "confusion_matrix_layout": "[[true negative, false positive], [false negative, true positive]]",
+        "f1": 0.45333333333333325,
+        "false_positives_that_are_easy_negatives": 11,
+        "false_positives_that_are_hard_negatives": 15,
+        "fn": 15,
+        "fp": 26,
+        "precision": 0.3953488372093023,
+        "recall": 0.53125,
+        "tau": 0.3148316453052678,
+        "tn": 1058,
+        "tp": 17
+      },
+      "top1_by_query_completeness": {
+        "complete": {
+          "n_queries": 13,
+          "top1_accuracy": 0.6153846153846154
+        },
+        "no_attributes": {
+          "n_queries": 7,
+          "top1_accuracy": 0.42857142857142855
+        },
+        "no_description": {
+          "n_queries": 1,
+          "top1_accuracy": 1.0
+        },
+        "short": {
+          "n_queries": 4,
+          "top1_accuracy": 0.5
+        }
+      },
+      "variant": "tfidf_text"
+    },
+    "tfidf_text+category": {
+      "first_wrong_candidate_kinds": {
+        "correct": 14,
+        "easy_negative_first": 4,
+        "hard_negative_first": 7
+      },
+      "pair_counts": {
+        "easy_negatives": 1041,
+        "hard_negatives": 43,
+        "pairs": 1116,
+        "true_matches": 32
+      },
+      "ranking": {
+        "confidence_95_by_family": {
+          "mrr": [
+            0.5693,
+            0.8297
+          ],
+          "recall_at_3": [
+            0.6538,
+            0.9545
+          ],
+          "top1_accuracy": [
+            0.4,
+            0.7391
+          ]
+        },
+        "mrr": 0.6954444444444444,
+        "n_families": 14,
+        "n_queries": 25,
+        "queries_without_true_match_excluded": 6,
+        "recall_at_3": 0.8,
+        "top1_accuracy": 0.56
+      },
+      "suggestion_decision": {
+        "correct_suggestions": 11,
+        "false_alarms": 3,
+        "precision": 0.5,
+        "queries": 31,
+        "queries_without_match": 6,
+        "recall": 0.44,
+        "suggestions_made": 22,
+        "tau": 0.3148316453052678
+      },
+      "threshold": {
+        "classification_report": "              precision    recall  f1-score   support\n\n not a match       0.99      0.98      0.98      1084\n       match       0.41      0.53      0.47        32\n\n    accuracy                           0.97      1116\n   macro avg       0.70      0.75      0.72      1116\nweighted avg       0.97      0.97      0.97      1116\n",
+        "confusion_matrix": [
+          [
+            1060,
+            24
+          ],
+          [
+            15,
+            17
+          ]
+        ],
+        "confusion_matrix_layout": "[[true negative, false positive], [false negative, true positive]]",
+        "f1": 0.4657534246575343,
+        "false_positives_that_are_easy_negatives": 9,
+        "false_positives_that_are_hard_negatives": 15,
+        "fn": 15,
+        "fp": 24,
+        "precision": 0.4146341463414634,
+        "recall": 0.53125,
+        "tau": 0.3148316453052678,
+        "tn": 1060,
+        "tp": 17
+      },
+      "top1_by_query_completeness": {
+        "complete": {
+          "n_queries": 13,
+          "top1_accuracy": 0.6153846153846154
+        },
+        "no_attributes": {
+          "n_queries": 7,
+          "top1_accuracy": 0.42857142857142855
+        },
+        "no_description": {
+          "n_queries": 1,
+          "top1_accuracy": 1.0
+        },
+        "short": {
+          "n_queries": 4,
+          "top1_accuracy": 0.5
+        }
+      },
+      "variant": "tfidf_text+category"
+    },
+    "tfidf_text+category+date": {
+      "first_wrong_candidate_kinds": {
+        "correct": 23,
+        "easy_negative_first": 2
+      },
+      "pair_counts": {
+        "easy_negatives": 1041,
+        "hard_negatives": 43,
+        "pairs": 1116,
+        "true_matches": 32
+      },
+      "ranking": {
+        "confidence_95_by_family": {
+          "mrr": [
+            0.8889,
+            1.0
+          ],
+          "recall_at_3": [
+            1.0,
+            1.0
+          ],
+          "top1_accuracy": [
+            0.8148,
+            1.0
+          ]
+        },
+        "mrr": 0.9533333333333335,
+        "n_families": 14,
+        "n_queries": 25,
+        "queries_without_true_match_excluded": 6,
+        "recall_at_3": 1.0,
+        "top1_accuracy": 0.92
+      },
+      "suggestion_decision": {
+        "correct_suggestions": 20,
+        "false_alarms": 1,
+        "precision": 0.8695652173913043,
+        "queries": 31,
+        "queries_without_match": 6,
+        "recall": 0.8,
+        "suggestions_made": 23,
+        "tau": 0.09694687198316629
+      },
+      "threshold": {
+        "classification_report": "              precision    recall  f1-score   support\n\n not a match       0.99      0.99      0.99      1084\n       match       0.78      0.78      0.78        32\n\n    accuracy                           0.99      1116\n   macro avg       0.89      0.89      0.89      1116\nweighted avg       0.99      0.99      0.99      1116\n",
+        "confusion_matrix": [
+          [
+            1077,
+            7
+          ],
+          [
+            7,
+            25
+          ]
+        ],
+        "confusion_matrix_layout": "[[true negative, false positive], [false negative, true positive]]",
+        "f1": 0.78125,
+        "false_positives_that_are_easy_negatives": 6,
+        "false_positives_that_are_hard_negatives": 1,
+        "fn": 7,
+        "fp": 7,
+        "precision": 0.78125,
+        "recall": 0.78125,
+        "tau": 0.09694687198316629,
+        "tn": 1077,
+        "tp": 25
+      },
+      "top1_by_query_completeness": {
+        "complete": {
+          "n_queries": 13,
+          "top1_accuracy": 1.0
+        },
+        "no_attributes": {
+          "n_queries": 7,
+          "top1_accuracy": 0.7142857142857143
+        },
+        "no_description": {
+          "n_queries": 1,
+          "top1_accuracy": 1.0
+        },
+        "short": {
+          "n_queries": 4,
+          "top1_accuracy": 1.0
+        }
+      },
+      "variant": "tfidf_text+category+date"
+    },
+    "tfidf_text+category+date+location": {
+      "first_wrong_candidate_kinds": {
+        "correct": 23,
+        "easy_negative_first": 2
+      },
+      "pair_counts": {
+        "easy_negatives": 1041,
+        "hard_negatives": 43,
+        "pairs": 1116,
+        "true_matches": 32
+      },
+      "ranking": {
+        "confidence_95_by_family": {
+          "mrr": [
+            0.8889,
+            1.0
+          ],
+          "recall_at_3": [
+            1.0,
+            1.0
+          ],
+          "top1_accuracy": [
+            0.8148,
+            1.0
+          ]
+        },
+        "mrr": 0.9533333333333335,
+        "n_families": 14,
+        "n_queries": 25,
+        "queries_without_true_match_excluded": 6,
+        "recall_at_3": 1.0,
+        "top1_accuracy": 0.92
+      },
+      "suggestion_decision": {
+        "correct_suggestions": 20,
+        "false_alarms": 1,
+        "precision": 0.8695652173913043,
+        "queries": 31,
+        "queries_without_match": 6,
+        "recall": 0.8,
+        "suggestions_made": 23,
+        "tau": 0.09694687198316629
+      },
+      "threshold": {
+        "classification_report": "              precision    recall  f1-score   support\n\n not a match       0.99      0.99      0.99      1084\n       match       0.78      0.78      0.78        32\n\n    accuracy                           0.99      1116\n   macro avg       0.89      0.89      0.89      1116\nweighted avg       0.99      0.99      0.99      1116\n",
+        "confusion_matrix": [
+          [
+            1077,
+            7
+          ],
+          [
+            7,
+            25
+          ]
+        ],
+        "confusion_matrix_layout": "[[true negative, false positive], [false negative, true positive]]",
+        "f1": 0.78125,
+        "false_positives_that_are_easy_negatives": 6,
+        "false_positives_that_are_hard_negatives": 1,
+        "fn": 7,
+        "fp": 7,
+        "precision": 0.78125,
+        "recall": 0.78125,
+        "tau": 0.09694687198316629,
+        "tn": 1077,
+        "tp": 25
+      },
+      "top1_by_query_completeness": {
+        "complete": {
+          "n_queries": 13,
+          "top1_accuracy": 1.0
+        },
+        "no_attributes": {
+          "n_queries": 7,
+          "top1_accuracy": 0.7142857142857143
+        },
+        "no_description": {
+          "n_queries": 1,
+          "top1_accuracy": 1.0
+        },
+        "short": {
+          "n_queries": 4,
+          "top1_accuracy": 1.0
+        }
+      },
+      "variant": "tfidf_text+category+date+location"
+    }
+  }
+}

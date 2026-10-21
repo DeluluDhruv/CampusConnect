@@ -1,0 +1,4 @@
+﻿-r requirements.txt
+# Test tooling. FastAPI's TestClient needs httpx2 (httpx is deprecated for this use by Starlette).
+pytest==9.1.1
+httpx2==2.14.0

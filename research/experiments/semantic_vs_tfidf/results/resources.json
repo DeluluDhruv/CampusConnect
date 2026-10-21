@@ -1,0 +1,36 @@
+{
+  "device": "cpu",
+  "encode_all_reports": {
+    "reports": 374,
+    "reports_per_second": 554.3,
+    "seconds": 0.67
+  },
+  "environment": {
+    "numpy": "2.5.4",
+    "python": "3.14.3",
+    "scikit_learn": "1.9.1",
+    "sentence_transformers": "6.1.0",
+    "torch": "2.14.1+cpu",
+    "transformers": "5.20.1"
+  },
+  "model_cache_megabytes": 91.6,
+  "model_load_seconds_from_cache": 1.12,
+  "note": "machine-dependent; the first-ever model download (about 91.6 MB) took about 28 s on this machine and is not repeated",
+  "peak_process_memory_mb_whole_run": 752.7,
+  "per_query_ms": {
+    "measurements": 310,
+    "median_ms": 7.52,
+    "p95_ms": 10.803,
+    "pool_size": 36,
+    "what": "encode one query + score it against the precomputed candidate vectors + sort"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "tfidf_per_query_ms_for_comparison": {
+    "measurements": 620,
+    "median_ms": 0.476,
+    "note": "machine-dependent; compare only on the same machine",
+    "p95_ms": 0.867,
+    "pool_size": 36,
+    "what": "milliseconds to vectorise one query, score it against every candidate and sort (candidate vectors precomputed)"
+  }
+}

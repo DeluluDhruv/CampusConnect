@@ -1,0 +1,33 @@
+# dependencies and build output
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# secrets and local config (never commit credentials)
+.env
+.env.*
+!.env.example
+
+# editor/OS/local tooling
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# logs
+*.log
+
+# generated local DB setup scripts contain passwords
+*.local.sql
+
+# uploaded photos
+backend/uploads/
+
+# downloaded model files (Phase 9)
+research/models_cache/
+
+
+*.md

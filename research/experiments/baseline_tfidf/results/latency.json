@@ -1,0 +1,15 @@
+{
+  "environment": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.14.3",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "measurements": 620,
+  "median_ms": 0.492,
+  "note": "machine-dependent; compare only on the same machine",
+  "p95_ms": 0.766,
+  "pool_size": 36,
+  "what": "milliseconds to vectorise one query, score it against every candidate and sort (candidate vectors precomputed)"
+}

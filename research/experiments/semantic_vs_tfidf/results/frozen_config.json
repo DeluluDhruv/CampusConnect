@@ -1,0 +1,88 @@
+{
+  "complementarity_on_validation": {
+    "both_right": 7,
+    "both_wrong": 15,
+    "hybrid_justified": false,
+    "n_queries_with_match": 28,
+    "required_each": 2,
+    "semantic_right_tfidf_wrong": 5,
+    "tfidf_right_semantic_wrong": 1
+  },
+  "dataset": {
+    "file": "research/datasets/lost_found/synthetic_v1/reports.csv",
+    "sha256": "4bc5c90a16c007d290b47691c1ec79d1fbfa73cd51933ec18b74930d7919f960"
+  },
+  "date_window": {
+    "max_lag": 4,
+    "min_lag": 0,
+    "n_training_matches": 124
+  },
+  "environment": {
+    "numpy": "2.5.4",
+    "python": "3.14.3",
+    "scikit_learn": "1.9.1",
+    "sentence_transformers": "6.1.0",
+    "torch": "2.14.1+cpu",
+    "transformers": "5.20.1"
+  },
+  "hybrid_built": false,
+  "hybrid_weight": null,
+  "hybrid_weight_grid": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "hybrid_weight_rule": "highest validation MRR of the text-only hybrid; ties go to the smaller semantic weight; reused for the gated hybrid",
+  "hybrid_weight_validation_mrr": null,
+  "phase8_check": "TF-IDF variants reproduce the Phase 8 validation results exactly",
+  "protocol_version": "1.0",
+  "seed": 42,
+  "semantic_model": {
+    "batch_size": 32,
+    "device": "cpu",
+    "empty_text": "zero vector (similarity 0)",
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "pretrained_only": true,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "score_clip": [
+      -0.999,
+      1.0
+    ],
+    "trained_or_fine_tuned_here": false,
+    "vectors": "L2-normalised, so cosine similarity = dot product"
+  },
+  "text_fields": [
+    "title",
+    "description"
+  ],
+  "tfidf_settings": {
+    "idf": "smooth (scikit-learn default)",
+    "ngram_range": [
+      1,
+      1
+    ],
+    "norm": "l2",
+    "stop_words": null,
+    "sublinear_tf": false,
+    "tokens": "words of 2+ letters/digits after normalisation"
+  },
+  "threshold_rule": "best F1 over all lost x found validation pairs; cut-off = midpoint between neighbouring scores; ties go to the higher cut-off",
+  "thresholds": {
+    "semantic_gated": 0.3419152237250016,
+    "semantic_text": 0.5302751226057834,
+    "tfidf_gated": 0.09694687198316629,
+    "tfidf_text": 0.3148316453052678
+  },
+  "tuned_using_splits": [
+    "train",
+    "validation"
+  ]
+}
