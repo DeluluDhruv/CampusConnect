@@ -25,3 +25,5 @@ research/models_cache/
 *.md
 
 .claude/
+
+study-notes/
