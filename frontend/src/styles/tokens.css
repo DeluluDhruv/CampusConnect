@@ -1,24 +1,20 @@
-/* Design tokens: every colour, size and radius used by the app lives here.
-   Change a value once and the whole site follows. */
 :root {
-  /* colour */
-  --color-bg: #fbfbee;            /* warm off-white page background */
-  --color-surface: #ffffff;       /* cards */
-  --color-surface-muted: #f3f3e2; /* quiet panels */
-  --color-ink: #111111;           /* main text */
-  --color-ink-soft: #4a4a42;      /* secondary text (AA on bg) */
+  --color-bg: #fbfbee;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f3e2;
+  --color-ink: #111111;
+  --color-ink-soft: #4a4a42;
   --color-border: #deded0;
   --color-border-strong: #111111;
-  --color-lime: #c9f58f;          /* primary actions, selected states */
-  --color-lime-strong: #b4ea6b;   /* hover */
-  --color-magenta: #e83acd;       /* highlights (decor, large text) */
-  --color-magenta-ink: #a3118d;   /* magenta safe for small text on light bg */
+  --color-lime: #c9f58f;
+  --color-lime-strong: #b4ea6b;
+  --color-magenta: #e83acd;
+  --color-magenta-ink: #a3118d;
   --color-magenta-soft: #fde4f8;
   --color-danger: #b42318;
   --color-danger-soft: #fdecea;
   --color-success-soft: #e6f8cf;
 
-  /* typography */
   --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-xs: 0.8125rem;
@@ -29,7 +25,6 @@
   --text-2xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
   --text-3xl: clamp(2.25rem, 1.2rem + 4.5vw, 4.5rem);
 
-  /* spacing scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -39,7 +34,6 @@
   --space-7: 3rem;
   --space-8: 5rem;
 
-  /* shape */
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;

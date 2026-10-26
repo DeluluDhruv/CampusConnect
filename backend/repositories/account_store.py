@@ -1,7 +1,3 @@
-"""MySQL implementation of AccountStore. Uses the existing, nullable users.contact_info column (no schema change).
-
-NOT YET VERIFIED against a live MySQL (docs/PROJECT_AUDIT.md, known issues K1 to K3).
-"""
 from db.connection import Database, db_errors as _db_errors
 
 

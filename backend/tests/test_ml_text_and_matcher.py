@@ -1,5 +1,3 @@
-"""Unit tests for text normalisation, the keyword baseline, TF-IDF and cosine similarity (hand-computed where possible).
-Skipped automatically if the optional ML packages are not installed (pip install -r requirements-ml.txt)."""
 import math
 
 import pytest
@@ -7,19 +5,31 @@ import pytest
 pytest.importorskip("sklearn")
 np = pytest.importorskip("numpy")
 
-from ml.matcher import KeywordOverlapMatcher, TfidfMatcher, rank_candidates  # noqa: E402
-from ml.text import build_document, keyword_tokens, normalize_text  # noqa: E402
+from ml.matcher import KeywordOverlapMatcher, TfidfMatcher, rank_candidates
+from ml.text import build_document, keyword_tokens, normalize_text
 
-CORPUS = ["blue casio calculator with a sticker", "red umbrella with a wooden handle", "black wallet near the library",
-          "blue water bottle with a dent", "grey hoodie left in the lab"]
+CORPUS = [
+    "blue casio calculator with a sticker",
+    "red umbrella with a wooden handle",
+    "black wallet near the library",
+    "blue water bottle with a dent",
+    "grey hoodie left in the lab",
+]
 
 
-# ---------------- normalisation ----------------
-@pytest.mark.parametrize("raw,expected", [
-    ("  Black CASIO fx-991 calculator!! ", "black casio fx 991 calculator"),
-    ("Café   Münster", "cafe munster"),                   # accents removed
-    ("it's", "it s"), ("A\tB\nC", "a b c"), ("100%", "100"), ("", ""), ("   ", ""), ("!!!", ""),
-])
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("  Black CASIO fx-991 calculator!! ", "black casio fx 991 calculator"),
+        ("Café   Münster", "cafe munster"),
+        ("it's", "it s"),
+        ("A\tB\nC", "a b c"),
+        ("100%", "100"),
+        ("", ""),
+        ("   ", ""),
+        ("!!!", ""),
+    ],
+)
 def test_normalize_text(raw, expected):
     assert normalize_text(raw) == expected
 
@@ -43,7 +53,12 @@ def test_document_is_title_plus_description_only():
 
 
 def test_missing_or_empty_description_leaves_the_title():
-    assert build_document("Black Casio", "") == build_document("Black Casio", None) == build_document("Black Casio", float("nan")) == "black casio"
+    assert (
+        build_document("Black Casio", "")
+        == build_document("Black Casio", None)
+        == build_document("Black Casio", float("nan"))
+        == "black casio"
+    )
 
 
 def test_both_empty_gives_an_empty_document():
@@ -54,21 +69,19 @@ def test_keyword_tokens_drop_function_words_but_keep_directions():
     assert keyword_tokens("A sticker on the back of the calculator") == frozenset({"sticker", "back", "calculator"})
 
 
-# ---------------- keyword baseline ----------------
 def test_keyword_overlap_is_jaccard():
     s = KeywordOverlapMatcher().similarity(["blue calculator"], ["blue casio calculator with a sticker"])
-    assert s[0, 0] == pytest.approx(2 / 4)       # shared {blue, calculator}; union {blue, calculator, casio, sticker}
+    assert s[0, 0] == pytest.approx(2 / 4)
 
 
 def test_keyword_overlap_edge_cases():
     m = KeywordOverlapMatcher()
-    assert m.similarity([""], [""])[0, 0] == 0.0                   # two empty texts: no crash, no similarity
+    assert m.similarity([""], [""])[0, 0] == 0.0
     assert m.similarity(["red umbrella"], ["blue wallet"])[0, 0] == 0.0
     assert m.similarity(["red umbrella"], ["umbrella red"])[0, 0] == 1.0
     assert m.similarity(["a", "b"], ["c"]).shape == (2, 1)
 
 
-# ---------------- TF-IDF ----------------
 def test_unfitted_matcher_refuses_to_work():
     with pytest.raises(RuntimeError, match="fit"):
         TfidfMatcher().transform(["x"])
@@ -114,7 +127,6 @@ def test_matrix_shape_is_queries_by_candidates():
 
 
 def test_rare_words_count_more_than_common_ones():
-    """The whole point of IDF. 'calculator' is in every document; 'zebra' in one."""
     docs = ["calculator zebra", "calculator", "calculator", "calculator", "calculator pen"]
     m = TfidfMatcher().fit(docs)
     shares_rare = m.similarity(["zebra"], ["calculator zebra"])[0, 0]
@@ -123,19 +135,20 @@ def test_rare_words_count_more_than_common_ones():
 
 
 def test_hand_computed_cosine_for_a_tiny_corpus():
-    # Corpus: "a b" and "b c". Vocabulary a,b,c. df(a)=1, df(b)=2, df(c)=1; smooth idf = ln((1+n)/(1+df))+1.
     m = TfidfMatcher().fit(["aa bb", "bb cc"])
     idf = {"aa": math.log(3 / 2) + 1, "bb": math.log(3 / 3) + 1, "cc": math.log(3 / 2) + 1}
-    va = np.array([idf["aa"], idf["bb"]]); va /= np.linalg.norm(va)          # "aa bb"
-    vb = np.array([idf["bb"], idf["cc"]]); vb /= np.linalg.norm(vb)          # "bb cc"
-    expected = float(va[1] * vb[0])                                          # only "bb" is shared
+    va = np.array([idf["aa"], idf["bb"]])
+    va /= np.linalg.norm(va)
+    vb = np.array([idf["bb"], idf["cc"]])
+    vb /= np.linalg.norm(vb)
+    expected = float(va[1] * vb[0])
     assert m.similarity(["aa bb"], ["bb cc"])[0, 0] == pytest.approx(expected)
 
 
 def test_words_not_seen_in_fitting_are_ignored():
     m = TfidfMatcher().fit(CORPUS)
     assert "zebra" not in m.vocabulary
-    assert m.similarity(["zebra"], ["zebra"])[0, 0] == 0.0            # unknown words give an all-zero vector: score 0, no crash
+    assert m.similarity(["zebra"], ["zebra"])[0, 0] == 0.0
     assert m.similarity(["blue zebra"], ["blue"])[0, 0] > 0.0
 
 
@@ -148,7 +161,7 @@ def test_empty_and_whitespace_texts_score_zero_without_errors():
 def test_fitting_uses_only_the_texts_it_is_given():
     m = TfidfMatcher().fit(["alpha beta"])
     assert set(m.vocabulary) == {"alpha", "beta"}
-    later = m.similarity(["gamma delta"], ["gamma delta"])         # transform after fit must not extend the vocabulary
+    later = m.similarity(["gamma delta"], ["gamma delta"])
     assert later[0, 0] == 0.0 and set(m.vocabulary) == {"alpha", "beta"}
 
 
@@ -163,7 +176,7 @@ def test_explanation_contributions_add_up_to_the_score():
     q, c = "blue calculator sticker", "blue casio calculator with a sticker"
     parts = m.explain(q, c, top_n=50)
     assert sum(v for _, v in parts) == pytest.approx(m.similarity([q], [c])[0, 0])
-    assert [w for w, _ in parts] == [w for w, _ in sorted(parts, key=lambda t: (-t[1], t[0]))]   # biggest first
+    assert [w for w, _ in parts] == [w for w, _ in sorted(parts, key=lambda t: (-t[1], t[0]))]
     assert {w for w, _ in parts} == {"blue", "calculator", "sticker"}
 
 
@@ -171,10 +184,9 @@ def test_explanation_of_unrelated_texts_is_empty():
     assert TfidfMatcher().fit(CORPUS).explain("red umbrella", "black wallet") == []
 
 
-# ---------------- ranking ----------------
 def test_rank_candidates_orders_by_score_then_id():
     ranked = rank_candidates(np.array([0.2, 0.9, 0.2, 0.5]), ["S3", "S1", "S2", "S4"])
-    assert ranked == [("S1", 0.9), ("S4", 0.5), ("S2", 0.2), ("S3", 0.2)]    # tie between S2 and S3 broken by id, for stable output only
+    assert ranked == [("S1", 0.9), ("S4", 0.5), ("S2", 0.2), ("S3", 0.2)]
 
 
 def test_rank_candidates_validation_and_empty():
@@ -185,6 +197,10 @@ def test_rank_candidates_validation_and_empty():
 
 def test_ranking_puts_the_right_candidate_first_on_a_toy_problem():
     m = TfidfMatcher().fit(CORPUS)
-    candidates = ["blue casio calculator with a sticker", "red umbrella with a wooden handle", "black wallet near the library"]
+    candidates = [
+        "blue casio calculator with a sticker",
+        "red umbrella with a wooden handle",
+        "black wallet near the library",
+    ]
     s = m.similarity(["lost my blue calculator"], candidates)[0]
     assert rank_candidates(s, ["calc", "umbrella", "wallet"])[0][0] == "calc"

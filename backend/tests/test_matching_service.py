@@ -1,7 +1,3 @@
-"""Possible-match suggestions (Phase 10). Auth and reports are in-memory TEST DOUBLES (fakes.py): these check ranking,
-explanations, permissions, privacy, safe fallbacks and that suggesting never changes anything. They do NOT test MySQL.
-The TF-IDF matcher itself is the real Phase 8 code (scikit-learn), run on tiny hand-written texts.
-"""
 from datetime import date
 
 import pytest
@@ -18,11 +14,21 @@ from services.photo_service import PhotoStorage
 from services.report_service import ReportService
 
 TODAY = date.today().isoformat()
-ACCOUNTS = {n: {"display_name": n.title(), "email": f"{n}@example.test", "password": "a-good-password"} for n in ("olivia", "asha", "ben")}
+ACCOUNTS = {
+    n: {"display_name": n.title(), "email": f"{n}@example.test", "password": "a-good-password"}
+    for n in ("olivia", "asha", "ben")
+}
 
 
 def report(kind, title, description, **extra):
-    base = {"report_type": kind, "title": title, "category": "Electronics", "description": description, "location": "Library", "event_date": TODAY}
+    base = {
+        "report_type": kind,
+        "title": title,
+        "category": "Electronics",
+        "description": description,
+        "location": "Library",
+        "event_date": TODAY,
+    }
     if kind == "found":
         base["private_verification_detail"] = "secret scratch under the hinge"
         base["verification_question"] = "Where is the secret mark?"
@@ -44,7 +50,9 @@ def world(tmp_path):
     app = create_app(make_settings())
     app.dependency_overrides[get_auth_service] = lambda: auth
     app.dependency_overrides[get_report_service] = lambda: ReportService(store, PhotoStorage(tmp_path))
-    app.dependency_overrides[get_claim_service] = lambda: ClaimService(FakeClaimStore(store, Names(auth_store.users)), store)
+    app.dependency_overrides[get_claim_service] = lambda: ClaimService(
+        FakeClaimStore(store, Names(auth_store.users)), store
+    )
     app.dependency_overrides[get_matching_service] = lambda: MatchingService(store)
 
     def browser(name=None):
@@ -52,6 +60,7 @@ def world(tmp_path):
         if name:
             assert c.post("/api/auth/register", json=ACCOUNTS[name]).status_code == 201
         return c
+
     return browser, store, app
 
 
@@ -67,14 +76,18 @@ def suggest(client, rid, **params):
 
 def seeded(browser):
     owner, finder = browser("olivia"), browser("asha")
-    lost = make(owner, report("lost", "Blue scientific calculator", "Blue Casio scientific calculator with a cracked corner"))
+    lost = make(
+        owner, report("lost", "Blue scientific calculator", "Blue Casio scientific calculator with a cracked corner")
+    )
     best = make(finder, report("found", "Blue calculator", "Blue scientific calculator, corner cracked"))
-    weak = make(finder, report("found", "Black umbrella", "Large black umbrella with a wooden handle, a calculator shaped keyring"))
+    weak = make(
+        finder,
+        report("found", "Black umbrella", "Large black umbrella with a wooden handle, a calculator shaped keyring"),
+    )
     make(finder, report("found", "Green water bottle", "Green steel bottle"))
     return owner, finder, lost, best, weak
 
 
-# ---------------- ranking and explanation ----------------
 def test_ranks_the_closest_wording_first_and_explains_it(world):
     browser, _, _ = world
     owner, _, lost, best, weak = seeded(browser)
@@ -105,7 +118,6 @@ def test_only_the_opposite_type_is_suggested_and_never_my_own_reports(world):
     mine_found = make(owner, report("found", "Blue calculator mine", "Blue scientific calculator"))
     ids = [s["id"] for s in suggest(owner, lost, limit=10).json()["data"]["suggestions"]]
     assert other_lost not in ids and mine_found not in ids and best in ids
-    # and from the finder's side the opposite type is lost reports
     ids = [s["id"] for s in suggest(finder, best, limit=10).json()["data"]["suggestions"]]
     assert lost in ids and other_lost not in ids
 
@@ -134,23 +146,27 @@ def test_items_with_no_shared_word_are_not_suggested(world):
 def test_same_category_and_location_are_context_not_score(world):
     browser, _, _ = world
     owner, finder = browser("olivia"), browser("asha")
-    lost = make(owner, report("lost", "Blue calculator", "scientific calculator", category="Electronics", location="Library"))
+    lost = make(
+        owner, report("lost", "Blue calculator", "scientific calculator", category="Electronics", location="Library")
+    )
     a = make(finder, report("found", "Blue calculator", "scientific calculator", category="Keys", location="Canteen"))
     s = suggest(owner, lost).json()["data"]["suggestions"][0]
     assert s["id"] == a and s["same_category"] is False and s["same_location"] is False and s["similarity"] > 0.9
 
 
-# ---------------- empty / incomplete input ----------------
 def test_no_candidates_gives_an_empty_list_not_an_error(world):
     browser, _, _ = world
     owner = browser("olivia")
     lost = make(owner, report("lost", "Blue calculator", "scientific calculator"))
     r = suggest(owner, lost)
-    assert r.status_code == 200 and r.json()["data"]["suggestions"] == [] and r.json()["data"]["candidates_considered"] == 0
+    assert (
+        r.status_code == 200
+        and r.json()["data"]["suggestions"] == []
+        and r.json()["data"]["candidates_considered"] == 0
+    )
 
 
 def test_reports_with_missing_descriptions_still_work(world):
-    """The API requires a description, but older/imported rows may lack one: matching must cope (title only)."""
     browser, store, _ = world
     owner, finder = browser("olivia"), browser("asha")
     lost = make(owner, report("lost", "Blue calculator", "placeholder text here"))
@@ -182,7 +198,6 @@ def test_candidate_pool_is_capped(world):
     assert suggest(owner, lost).json()["data"]["candidates_considered"] == 4
 
 
-# ---------------- permissions ----------------
 def test_login_is_required(world):
     browser, _, _ = world
     owner, *_ = seeded(browser)
@@ -201,8 +216,8 @@ def test_unknown_report_is_404_and_closed_reports_are_hidden_from_others(world):
     owner, finder, lost, *_ = seeded(browser)
     assert suggest(owner, 99999).status_code == 404
     store.rows[lost]["status"] = "closed"
-    assert suggest(finder, lost).status_code == 404            # same answer as a missing report: no existence leak
-    assert suggest(owner, lost).status_code == 409             # the owner sees it exists but cannot match a closed report
+    assert suggest(finder, lost).status_code == 404
+    assert suggest(owner, lost).status_code == 409
 
 
 def test_resolved_reports_cannot_be_matched(world):
@@ -229,12 +244,19 @@ def test_claim_pending_candidates_are_still_suggested(world):
     assert best in [s["id"] for s in suggest(owner, lost).json()["data"]["suggestions"]]
 
 
-# ---------------- privacy ----------------
 def test_suggestions_never_contain_private_or_contact_fields(world):
     browser, _, _ = world
     owner, *_ = seeded(browser)
     body = suggest(owner, 1).text
-    for secret in ("secret scratch", "private_verification_detail", "verification_question", "Where is the secret mark", "contact", "user_id", "email"):
+    for secret in (
+        "secret scratch",
+        "private_verification_detail",
+        "verification_question",
+        "Where is the secret mark",
+        "contact",
+        "user_id",
+        "email",
+    ):
         assert secret not in body
 
 
@@ -248,11 +270,19 @@ def test_private_answer_is_not_used_for_matching(world):
     browser, _, _ = world
     owner, finder = browser("olivia"), browser("asha")
     lost = make(owner, report("lost", "Wallet", "brown leather wallet"))
-    make(finder, report("found", "Item", "something unrelated entirely",private_verification_detail="brown leather wallet inside", verification_question="What is inside?"))
+    make(
+        finder,
+        report(
+            "found",
+            "Item",
+            "something unrelated entirely",
+            private_verification_detail="brown leather wallet inside",
+            verification_question="What is inside?",
+        ),
+    )
     assert suggest(owner, lost).json()["data"]["suggestions"] == []
 
 
-# ---------------- read-only: a score never decides anything ----------------
 def test_suggesting_changes_no_report_and_creates_no_claim(world):
     browser, store, _ = world
     owner, *_ = seeded(browser)
@@ -260,7 +290,10 @@ def test_suggesting_changes_no_report_and_creates_no_claim(world):
     for _ in range(3):
         assert suggest(owner, 1, limit=10).status_code == 200
     assert store.rows == before
-    assert owner.get("/api/claims/incoming").json()["data"]["total"] == 0 and owner.get("/api/claims/mine").json()["data"]["total"] == 0
+    assert (
+        owner.get("/api/claims/incoming").json()["data"]["total"] == 0
+        and owner.get("/api/claims/mine").json()["data"]["total"] == 0
+    )
 
 
 def test_a_perfect_score_does_not_resolve_anything(world):
@@ -280,7 +313,6 @@ def test_the_suggestion_route_is_get_only(world):
         assert getattr(owner, method)("/api/reports/1/suggestions").status_code in (404, 405)
 
 
-# ---------------- failures fail safely ----------------
 def test_database_unavailable_is_a_clear_503_not_an_empty_success(world):
     browser, store, _ = world
     owner, *_ = seeded(browser)
@@ -295,6 +327,7 @@ def test_unavailable_matcher_is_a_503_and_leaves_the_rest_working(world):
 
     def broken():
         raise MatchingUnavailable()
+
     app.dependency_overrides[get_matching_service] = lambda: MatchingService(store, matcher_factory=broken)
     r = suggest(owner, 1)
     assert r.status_code == 503 and r.json()["error"]["code"] == "matching_unavailable"
@@ -303,14 +336,17 @@ def test_unavailable_matcher_is_a_503_and_leaves_the_rest_working(world):
 
 def test_default_factory_reports_missing_scikit_learn_as_unavailable(monkeypatch):
     import builtins
+
     real_import = builtins.__import__
 
     def fake_import(name, *a, **k):
         if name == "ml.matcher":
             raise ImportError("no sklearn")
         return real_import(name, *a, **k)
+
     monkeypatch.setattr(builtins, "__import__", fake_import)
     from services.matching_service import default_matcher_factory
+
     with pytest.raises(MatchingUnavailable):
         default_matcher_factory()
 
@@ -324,7 +360,6 @@ def test_ranking_is_deterministic_and_ties_break_by_id(world):
     assert first == sorted(ids) == [s["id"] for s in suggest(owner, lost, limit=10).json()["data"]["suggestions"]]
 
 
-# ---------------- the SQL ----------------
 def test_candidate_sql_is_parameterized_and_public_only():
     from repositories.report_store import MySQLReportStore
 
@@ -356,6 +391,7 @@ def test_candidate_sql_is_parameterized_and_public_only():
     class DB:
         def connection(self):
             return Conn(cur)
+
     MySQLReportStore(DB()).list_candidates(report_type="found'; DROP TABLE reports;--", exclude_user_id=7, limit=25)
     sql, params = cur.calls[0]
     assert params == ("found'; DROP TABLE reports;--", 7, 25) and "DROP" not in sql and sql.count("%s") == 3

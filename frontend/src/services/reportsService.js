@@ -1,4 +1,3 @@
-// Everything the app needs from the report endpoints. Pages call these functions and never build URLs themselves.
 import { api } from './apiClient.js'
 
 const toQuery = (params) => {
@@ -10,7 +9,6 @@ const toQuery = (params) => {
   return text ? `?${text}` : ''
 }
 
-/** filters: { q, type, category, location, status, since }  ->  { items, page, page_size, total, total_pages } */
 export const getReports = (filters = {}, { page = 1, pageSize = 12, signal } = {}) =>
   api(`/reports${toQuery({ ...filters, page, page_size: pageSize })}`, { signal })
 
@@ -36,5 +34,4 @@ export const removeReportPhoto = (id) => api(`/reports/${id}/photo`, { method: '
 
 export const photoUrl = (id) => `/api/reports/${id}/photo`
 
-/** Possible matches for MY open report (owner only). Similarity hints from the TF-IDF baseline: never proof. */
 export const getSuggestions = (id, { limit = 3, signal } = {}) => api(`/reports/${id}/suggestions${toQuery({ limit })}`, { signal })

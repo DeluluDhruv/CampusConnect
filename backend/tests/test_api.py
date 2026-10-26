@@ -23,7 +23,10 @@ def test_db_health_connected(make_client):
 def test_db_health_when_database_fails(make_client):
     r = make_client(FakeDb(fail=True)).get("/api/health/db")
     assert r.status_code == 503
-    assert r.json() == {"ok": False, "error": {"code": "database_unavailable", "message": "The database is currently unavailable."}}
+    assert r.json() == {
+        "ok": False,
+        "error": {"code": "database_unavailable", "message": "The database is currently unavailable."},
+    }
 
 
 def test_db_health_when_not_configured(client):
@@ -57,7 +60,7 @@ def test_validation_errors_are_consistent_and_do_not_echo_input(client):
     assert r.status_code == 422
     err = r.json()["error"]
     assert err["code"] == "validation_error" and err["fields"][0]["field"] == "title"
-    assert "zq" not in r.text  # the submitted value is not echoed back
+    assert "zq" not in r.text
 
 
 def test_unexpected_errors_are_hidden(client):
@@ -70,7 +73,10 @@ def test_unexpected_errors_are_hidden(client):
     client.app.include_router(router)
     r = TestClient(client.app, raise_server_exceptions=False).get("/api/_boom")
     assert r.status_code == 500
-    assert r.json() == {"ok": False, "error": {"code": "internal_error", "message": "Something went wrong on our side."}}
+    assert r.json() == {
+        "ok": False,
+        "error": {"code": "internal_error", "message": "Something went wrong on our side."},
+    }
     assert "hunter2" not in r.text
 
 
@@ -81,7 +87,9 @@ def test_cors_allows_the_frontend_origin(client):
 
 
 def test_cors_rejects_other_origins(client):
-    r = client.options("/api/health", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
+    r = client.options(
+        "/api/health", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"}
+    )
     assert "access-control-allow-origin" not in r.headers
     r2 = client.get("/api/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in r2.headers

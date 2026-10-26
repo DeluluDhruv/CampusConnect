@@ -1,7 +1,3 @@
-"""Tests that need a running MySQL with the schema applied. They skip themselves if MySQL or backend/.env is unavailable.
-
-Every write happens inside a transaction that is ROLLED BACK, so no test data is left in the database.
-"""
 import mysql.connector
 import pytest
 from fastapi.testclient import TestClient
@@ -56,10 +52,10 @@ def test_report_needs_a_real_user_and_valid_enums(live_database):
         cur = conn.cursor()
         try:
             with pytest.raises(mysql.connector.Error):
-                _report(cur, 999999999)  # no such user: the foreign key blocks it
+                _report(cur, 999999999)
             uid = _user(cur)
             with pytest.raises(mysql.connector.Error):
-                _report(cur, uid, rtype="stolen")  # not lost/found
+                _report(cur, uid, rtype="stolen")
         finally:
             conn.rollback()
 
@@ -85,15 +81,15 @@ def test_claim_rules(live_database):
             cur.execute(insert, (rid, a))
             claim_a = cur.lastrowid
             with pytest.raises(mysql.connector.IntegrityError):
-                cur.execute(insert, (rid, a))  # the same user cannot claim twice
+                cur.execute(insert, (rid, a))
             cur.execute(insert, (rid, b))
             claim_b = cur.lastrowid
             approve = "UPDATE claims SET status='approved', reviewed_by=%s, reviewed_at=NOW() WHERE id=%s"
             cur.execute(approve, (owner, claim_a))
             with pytest.raises(mysql.connector.IntegrityError):
-                cur.execute(approve, (owner, claim_b))  # only ONE approved claim per report
+                cur.execute(approve, (owner, claim_b))
             with pytest.raises(mysql.connector.Error):
-                cur.execute("UPDATE claims SET status='rejected' WHERE id=%s", (claim_b,))  # a decision needs a reviewer
+                cur.execute("UPDATE claims SET status='rejected' WHERE id=%s", (claim_b,))
         finally:
             conn.rollback()
 
@@ -114,7 +110,9 @@ def test_transaction_helper_rolls_back_on_error(live_database):
     with pytest.raises(RuntimeError):
         with live_database.transaction() as conn:
             conn.cursor().execute(
-                "INSERT INTO users (email, password_hash, display_name) VALUES ('rb@example.test', %s, 'RB')", ("x" * 20,))
+                "INSERT INTO users (email, password_hash, display_name) VALUES ('rb@example.test', %s, 'RB')",
+                ("x" * 20,),
+            )
             raise RuntimeError("fail after write")
     with live_database.connection() as conn:
         cur = conn.cursor()

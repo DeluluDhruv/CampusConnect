@@ -10,7 +10,6 @@ const SECTIONS = [
   { id: 'activity', label: 'Recent activity', icon: 'clock' },
 ]
 
-// Dashboard frame: a section menu on the side (jump links within this page) and the content next to it.
 export default function DashboardLayout({ children }) {
   const [active, setActive] = useState(() => window.location.hash.slice(1) || 'overview')
   useEffect(() => {

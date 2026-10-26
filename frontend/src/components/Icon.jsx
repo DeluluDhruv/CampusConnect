@@ -1,4 +1,3 @@
-// Small set of inline SVG icons (no icon library needed).
 const PATHS = {
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,

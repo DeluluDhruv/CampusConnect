@@ -1,4 +1,3 @@
-"""The claims workflow with in-memory test doubles (fakes.py): no MySQL, no HTTP."""
 from datetime import date
 
 import pytest
@@ -7,7 +6,13 @@ from fakes import FakeClaimStore, FakeReportStore
 from schemas.claims import ClaimCreate, ClaimQuery, ClaimReview
 from schemas.reports import ReportCreate
 from services.claim_rules import (
-    AUTO_REJECT_NOTE, CannotClaimOwnReport, ClaimAlreadyExists, ClaimAlreadyReviewed, ClaimNotFound, NotReportOwner, ReportNotClaimable,
+    AUTO_REJECT_NOTE,
+    CannotClaimOwnReport,
+    ClaimAlreadyExists,
+    ClaimAlreadyReviewed,
+    ClaimNotFound,
+    NotReportOwner,
+    ReportNotClaimable,
 )
 from services.claim_service import ClaimService
 from services.photo_service import PhotoStorage
@@ -28,11 +33,18 @@ def world(tmp_path):
     claims = ClaimService(FakeClaimStore(store, NAMES), store)
 
     def make(report_type="found", user=OWNER):
-        data = {"report_type": report_type, "title": "Calculator", "category": "Electronics", "description": "Blue scientific calculator.",
-                "location": "Library", "event_date": date.today()}
+        data = {
+            "report_type": report_type,
+            "title": "Calculator",
+            "category": "Electronics",
+            "description": "Blue scientific calculator.",
+            "location": "Library",
+            "event_date": date.today(),
+        }
         if report_type == "found":
             data["private_verification_detail"] = "Sticker colour"
         return reports.create(user, ReportCreate(**data))["id"]
+
     return claims, reports, store, make
 
 
@@ -102,7 +114,7 @@ def test_owner_sees_incoming_claims_with_the_claimant_name_only(world):
     item = incoming["items"][0]
     assert incoming["total"] == 1 and item["role"] == "owner" and item["claimant"] == {"display_name": "Asha"}
     assert "asha@example.test" not in str(incoming)
-    assert claims.list_incoming(ASHA, ClaimQuery())["total"] == 0   # a claimant has no incoming claims on others' reports
+    assert claims.list_incoming(ASHA, ClaimQuery())["total"] == 0
 
 
 def test_claims_on_a_report_are_visible_only_to_its_owner(world):
@@ -121,7 +133,7 @@ def test_only_the_two_parties_can_open_a_claim(world):
     c = claims.submit(ASHA, make(), CLAIM)
     assert claims.get(ASHA, c["id"])["role"] == "claimant" and claims.get(OWNER, c["id"])["role"] == "owner"
     with pytest.raises(ClaimNotFound):
-        claims.get(EVE, c["id"])          # a stranger cannot even tell the claim exists
+        claims.get(EVE, c["id"])
     with pytest.raises(ClaimNotFound):
         claims.get(ASHA, 999)
 
@@ -134,7 +146,7 @@ def test_approval_resolves_the_report_and_rejects_other_pending_claims(world):
     assert done["status"] == "approved" and done["review_note"] == "Matches the sticker." and done["reviewed_at"]
     assert store.rows[rid]["status"] == "resolved" and store.rows[rid]["resolved_at"] is not None
     other = claims.get(BEN, b["id"])
-    assert other["status"] == "rejected" and other["review_note"] == AUTO_REJECT_NOTE   # kept, not deleted
+    assert other["status"] == "rejected" and other["review_note"] == AUTO_REJECT_NOTE
     assert len(claims.store.claims) == 2
 
 
@@ -148,7 +160,7 @@ def test_after_approval_nobody_can_claim_or_approve_again(world):
     with pytest.raises(ClaimAlreadyReviewed):
         claims.review(OWNER, a["id"], ClaimReview(decision="approve"))
     with pytest.raises(ClaimAlreadyReviewed):
-        claims.review(OWNER, a["id"], ClaimReview(decision="reject"))     # conflicting decision on a reviewed claim
+        claims.review(OWNER, a["id"], ClaimReview(decision="reject"))
 
 
 def test_rejecting_the_last_pending_claim_reopens_the_report(world):
@@ -156,10 +168,10 @@ def test_rejecting_the_last_pending_claim_reopens_the_report(world):
     rid = make()
     a, b = claims.submit(ASHA, rid, CLAIM), claims.submit(BEN, rid, CLAIM)
     claims.review(OWNER, a["id"], ClaimReview(decision="reject"))
-    assert store.rows[rid]["status"] == "claim_pending"                    # Ben is still waiting
+    assert store.rows[rid]["status"] == "claim_pending"
     claims.review(OWNER, b["id"], ClaimReview(decision="reject", note="Details do not match."))
     assert store.rows[rid]["status"] == "open"
-    assert claims.submit(EVE, rid, CLAIM)["status"] == "pending"            # open again for new claimants
+    assert claims.submit(EVE, rid, CLAIM)["status"] == "pending"
 
 
 def test_a_rejected_claimant_cannot_claim_again(world):
@@ -175,9 +187,9 @@ def test_only_the_report_owner_can_review(world):
     claims, _, store, make = world
     rid = make()
     c = claims.submit(ASHA, rid, CLAIM)
-    with pytest.raises(NotReportOwner):                                   # the claimant approving their own claim
+    with pytest.raises(NotReportOwner):
         claims.review(ASHA, c["id"], ClaimReview(decision="approve"))
-    with pytest.raises(ClaimNotFound):                                    # a stranger
+    with pytest.raises(ClaimNotFound):
         claims.review(EVE, c["id"], ClaimReview(decision="approve"))
     assert store.rows[rid]["status"] == "claim_pending" and claims.store.claims[c["id"]]["status"] == "pending"
 

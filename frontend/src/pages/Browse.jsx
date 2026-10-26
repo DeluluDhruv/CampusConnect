@@ -14,12 +14,10 @@ const PAGE_SIZE = 12
 
 export default function Browse() {
   useDocumentTitle('Browse reports')
-  // Filters and page live in the URL (?type=lost&q=blue&page=2) so they survive a refresh and can be shared.
   const [params, setParams] = useSearchParams()
   const filters = useMemo(() => Object.fromEntries(KEYS.map((k) => [k, params.get(k) || ''])), [params])
   const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1)
 
-  // `loaded` stays true after the first load so the old list remains visible while a new search runs.
   const [state, setState] = useState({ status: 'loading', loaded: false, data: null, error: '' })
   const [attempt, setAttempt] = useState(0)
 
@@ -36,7 +34,7 @@ export default function Browse() {
 
   const onChange = useCallback((next) => {
     const nextParams = new URLSearchParams()
-    KEYS.forEach((k) => next[k] && nextParams.set(k, next[k])) // changing a filter goes back to page 1
+    KEYS.forEach((k) => next[k] && nextParams.set(k, next[k]))
     setParams(nextParams, { replace: true })
   }, [setParams])
 

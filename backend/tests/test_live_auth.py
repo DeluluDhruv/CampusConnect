@@ -1,6 +1,3 @@
-"""END-TO-END auth against a real MySQL. BLOCKED/SKIPPED until the database is set up and BOTH migrations
-(001 and 002) are applied. They remove the accounts they create.
-"""
 import uuid
 
 import pytest
@@ -17,15 +14,17 @@ pytestmark = pytest.mark.live_db
 def live_api(live_database):
     with live_database.connection() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sessions'")
+        cur.execute(
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sessions'"
+        )
         if cur.fetchone()[0] == 0:
             pytest.skip("migration 002 (sessions table) has not been applied yet")
     emails: list[str] = []
     yield TestClient(create_app(load_settings(), database=live_database), headers=CSRF_HEADERS), emails
-    with live_database.transaction() as conn:  # remove only the accounts this test created
+    with live_database.transaction() as conn:
         cur = conn.cursor()
         for e in emails:
-            cur.execute("DELETE FROM users WHERE email = %s", (e,))  # their sessions go too (ON DELETE CASCADE)
+            cur.execute("DELETE FROM users WHERE email = %s", (e,))
 
 
 def test_register_login_me_logout_duplicate(live_api):

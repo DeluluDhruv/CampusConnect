@@ -8,7 +8,6 @@ import useDocumentTitle from '../hooks/useDocumentTitle.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Quick checks in the browser for fast feedback. The server checks everything again (never trust the browser).
 function validate({ name, email, password, confirm }) {
   const e = {}
   if (!name.trim()) e.name = 'Enter your name.'
@@ -56,7 +55,7 @@ export default function Register() {
       } else if (err.code === 'validation_error') {
         setErrors({ name: err.fieldMessage('display_name'), email: err.fieldMessage('email'), password: err.fieldMessage('password') })
       } else {
-        setFormError(err.message) // database offline, server unreachable...
+        setFormError(err.message)
         setTimeout(() => alertRef.current?.focus(), 0)
       }
     } finally {

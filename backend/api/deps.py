@@ -1,4 +1,3 @@
-"""Shared FastAPI dependencies. Routes ask for what they need; tests can swap these out."""
 from datetime import timedelta
 
 from fastapi import Depends, Request
@@ -25,14 +24,15 @@ def get_session_token(request: Request) -> str | None:
     return request.cookies.get(SESSION_COOKIE)
 
 
-def get_current_user(token: str | None = Depends(get_session_token), service: AuthService = Depends(get_auth_service)) -> dict:
-    """Use this on any route that needs a logged-in user. Raises 401 otherwise.
-    The user comes from the verified session, never from an id the browser sends."""
+def get_current_user(
+    token: str | None = Depends(get_session_token), service: AuthService = Depends(get_auth_service)
+) -> dict:
     return service.user_for_token(token)
 
 
-def get_optional_user(token: str | None = Depends(get_session_token), service: AuthService = Depends(get_auth_service)) -> dict | None:
-    """For public pages that look slightly different for a logged-in user: None when nobody is logged in."""
+def get_optional_user(
+    token: str | None = Depends(get_session_token), service: AuthService = Depends(get_auth_service)
+) -> dict | None:
     if not token:
         return None
     try:

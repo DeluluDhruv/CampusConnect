@@ -14,7 +14,6 @@ const NEXT_STEP = {
   rejected: 'Your claim was not approved.',
 }
 
-/** What a logged-in or logged-out visitor (not the owner) sees on a FOUND report: claim form, claim status, or why not. */
 export default function ClaimPanel({ report, onChanged, loginState }) {
   const { status: authStatus } = useAuth()
   const [mine, setMine] = useState({ status: 'idle', claim: null, error: '' })
@@ -45,7 +44,7 @@ export default function ClaimPanel({ report, onChanged, loginState }) {
       const claim = await submitClaim(report.id, text)
       setMine({ status: 'ready', claim, error: '' })
       setMessage('')
-      onChanged?.() // the report moves to "claim pending"
+      onChanged?.()
     } catch (err) {
       const field = err.code === 'validation_error' ? err.fieldMessage('message') : ''
       setError(field || err.message)

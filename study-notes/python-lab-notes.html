@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Lab Notes</title><style>:root{--bg:#fbfaf3;--panel:#ffffff;--ink:#14140f;--muted:#5d5d52;--line:#e3e1d3;--lime:#c6f36b;--lime-ink:#2f4a00;--mag:#d6339a;--mag-soft:#fde7f4;--blue:#2563eb;--blue-soft:#e7efff;--warn:#b45309;--warn-soft:#fff3dc;--bad:#b91c1c;--bad-soft:#fde8e8;--ok:#15803d;--ok-soft:#e5f6ea;--code:#17171a;--code-ink:#ececf1;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#121310;--panel:#1b1c17;--ink:#f3f2ea;--muted:#a7a79a;--line:#34352c;--lime:#b6e55a;--lime-ink:#10200a;--mag:#f06bc0;--mag-soft:#3a1a2e;--blue:#7aa2ff;--blue-soft:#18233f;--warn:#f5b45a;--warn-soft:#3a2c12;--bad:#ff8a8a;--bad-soft:#3b1a1a;--ok:#6fe39a;--ok-soft:#14301f;--code:#0c0c0e}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--blue)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:22px 16px;border-right:1px solid var(--line)}
+nav.toc h2{font-size:15px;margin:0 0 4px}
+nav.toc small{color:var(--muted)}
+nav.toc a{display:block;text-decoration:none;color:var(--ink);padding:5px 10px;border-radius:8px;font-size:14px;line-height:1.35;margin:1px 0}
+nav.toc a:hover,nav.toc a.on{background:var(--lime);color:var(--lime-ink)}
+nav.toc .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 10px 4px}
+main{padding:28px clamp(16px,4vw,48px) 90px;min-width:0}
+header.hero{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:28px 28px 22px;margin-bottom:26px;position:relative;overflow:hidden}
+header.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:var(--lime);opacity:.55}
+header.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+header.hero p{margin:6px 0;color:var(--muted);max-width:70ch;position:relative}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:2px 11px;font-size:12.5px;margin:2px 4px 2px 0;color:var(--muted)}
+h2.sec{font-size:clamp(22px,3vw,30px);margin:54px 0 6px;letter-spacing:-.01em;scroll-margin-top:16px}
+h2.sec .num{display:inline-block;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 10px;margin-right:10px;font-size:.8em}
+h3{font-size:19px;margin:30px 0 6px;scroll-margin-top:16px}
+h4{font-size:16px;margin:18px 0 4px}
+p{margin:8px 0}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:3px 0}
+.lead{color:var(--muted);font-size:17px;margin-top:0}
+code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.9em;background:var(--line);padding:1px 6px;border-radius:6px}
+pre{background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,Consolas,Menlo,monospace;margin:10px 0;tab-size:4}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8a8f9c}pre .k{color:#f0a3d7}pre .s{color:#b6e55a}pre .n{color:#8fb4ff}
+.out{border-left:4px solid var(--lime);background:var(--panel);border-radius:0 10px 10px 0;padding:8px 14px;font:13.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:-4px 0 12px;color:var(--ink)}
+.out:before{content:"OUTPUT";display:block;font:700 10.5px system-ui;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.box{border-radius:var(--r);padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+.box>b:first-child,.box>strong:first-child{display:block;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:2px}
+.box.tip{background:var(--blue-soft);border-color:transparent}.box.tip>b:first-child{color:var(--blue)}
+.box.gotcha{background:var(--warn-soft);border-color:transparent}.box.gotcha>b:first-child{color:var(--warn)}
+.box.bug{background:var(--bad-soft);border-color:transparent}.box.bug>b:first-child{color:var(--bad)}
+.box.viva{background:var(--mag-soft);border-color:transparent}.box.viva>b:first-child{color:var(--mag)}
+.box.good{background:var(--ok-soft);border-color:transparent}.box.good>b:first-child{color:var(--ok)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:14px 16px}
+.card h4{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tag{display:inline-block;font:600 11.5px system-ui;border-radius:6px;padding:1px 7px;margin-right:6px;background:var(--ink);color:var(--bg);vertical-align:1px}
+.tag.hard{background:var(--mag);color:#fff}
+details{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin:8px 0;padding:0 14px}
+details>summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary:before{content:"+";display:inline-block;width:22px;color:var(--mag);font-weight:800}
+details[open]>summary:before{content:"–"}
+details[open]{padding-bottom:10px}
+.demo{border:2px solid var(--ink);border-radius:18px;background:var(--panel);margin:18px 0 22px;overflow:hidden}
+.demo-head{background:var(--ink);color:var(--bg);padding:8px 16px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.demo-head span{font-weight:500;opacity:.8;font-size:12.5px}
+.stage{padding:18px 16px;min-height:150px;overflow-x:auto}
+.note{padding:10px 16px;background:var(--lime);color:var(--lime-ink);font-size:15px;min-height:48px}
+.note code{background:rgba(0,0,0,.12)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.ctrl button,.btn{font:600 14px system-ui;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 14px;cursor:pointer}
+.ctrl button:hover,.btn:hover{background:var(--lime);color:var(--lime-ink)}
+.ctrl button.primary,.btn.primary{background:var(--ink);color:var(--bg)}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.cnt{margin-left:auto;color:var(--muted);font-size:13px}
+input[type=text],input[type=number],textarea,select{font:inherit;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;max-width:100%}
+input[type=range]{width:min(100%,260px);accent-color:var(--mag)}
+textarea{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cellrow{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.cell{min-width:54px;text-align:center;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;background:var(--bg);font:700 15px ui-monospace,Consolas,monospace;transition:all .45s ease}
+.cell small{display:block;font:500 11px system-ui;color:var(--muted)}
+.cell.hot{background:var(--lime);color:var(--lime-ink);transform:translateY(-6px) scale(1.08)}
+.cell.mag{background:var(--mag);color:#fff;border-color:var(--mag);transform:translateY(-6px)}
+.cell.dim{opacity:.35}
+.cell.red{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.cell.blue{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.arrow{font-size:22px;align-self:center;color:var(--muted)}
+.var{display:inline-flex;flex-direction:column;align-items:center;margin:4px 8px;transition:all .5s}
+.var .nm{font:700 13px ui-monospace,monospace;color:var(--muted)}
+.var .bx{min-width:70px;text-align:center;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font:800 20px ui-monospace,monospace;background:var(--bg);transition:all .5s}
+.var .bx.hot{background:var(--lime);color:var(--lime-ink);transform:scale(1.15)}
+.var .bx.mag{background:var(--mag);color:#fff;border-color:var(--mag)}
+.tbl{font:14px ui-monospace,Consolas,monospace;display:table;width:auto}
+.tbl td,.tbl th{padding:5px 12px;text-align:center}
+.tbl tr.now td{background:var(--lime);color:var(--lime-ink);font-weight:800}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:40px;max-width:380px}
+.frame{border:2px solid var(--ink);border-radius:10px;padding:6px 12px;background:var(--bg);font:700 14px ui-monospace,monospace;animation:pop .35s ease}
+.frame.ret{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.frame.top{background:var(--lime);color:var(--lime-ink)}
+@keyframes pop{from{transform:translateY(-14px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.pipe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stagebox{border:2px dashed var(--line);border-radius:14px;padding:10px;min-width:150px}
+.stagebox h5{margin:0 0 6px;font:700 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip{display:inline-block;border:2px solid var(--ink);border-radius:99px;padding:2px 11px;margin:2px;font:700 14px ui-monospace,monospace;background:var(--bg);animation:pop .35s ease}
+.chip.keep{background:var(--lime);color:var(--lime-ink)}
+.chip.drop{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.chip.new{background:var(--mag);color:#fff;border-color:var(--mag)}
+.layers{display:flex;flex-direction:column;align-items:center;gap:0}
+.layer{border:2px solid var(--ink);border-radius:16px;padding:10px 18px;text-align:center;font-weight:700;background:var(--bg);transition:all .5s;width:100%}
+.layer.active{background:var(--lime);color:var(--lime-ink);transform:scale(1.03)}
+.layer.inner{width:86%}.layer.inner2{width:72%}.layer.inner3{width:58%}
+.legend{font-size:13px;color:var(--muted)}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--mag);transition:width .5s}
+.kbd{font:700 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:var(--panel)}
+svg text{font-family:system-ui,sans-serif}
+.fadein{animation:pop .4s ease}
+.hl{background:linear-gradient(transparent 55%,var(--lime) 55%)}
+.toggle-nav{display:none}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);max-height:230px}}
+@media print{nav.toc,.ctrl{display:none}.layout{display:block}details{break-inside:avoid}details>*{display:block}}
+</style></head><body>
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <h2>Python Lab Notes</h2><small>CS30 APL · 100 assignments</small>
+  <div class="grp">Start here</div>
+  <a href="#s0">0 · How to use + bugs to know</a>
+  <div class="grp">Units</div>
+  <a href="#u1">1 · Basics &amp; I/O (A1–A10)</a>
+  <a href="#u2">2 · Operators (A11–A20)</a>
+  <a href="#u3">3 · Decisions (A21–A25)</a>
+  <a href="#u4">4 · Loops &amp; algorithms (A26–A40)</a>
+  <a href="#u5">5 · OOP (A41–A60)</a>
+  <a href="#u6">6 · List/tuple/set/dict (A61–A80)</a>
+  <a href="#u7">7 · Functions &amp; functional (A81–A100)</a>
+  <div class="grp">Revision</div>
+  <a href="#qa">Viva questions</a>
+  <a href="#cheat">One-page cheat sheet</a>
+  <div class="grp">Other guide</div>
+  <a href="project-viva-guide.html">CampusConnect project guide →</a>
+</nav>
+<main>
+<header class="hero">
+  <h1>Advanced Programming Lab I (Python)<br>made understandable</h1>
+  <p>Notes for your lab record <b>CS30_APL_T5_DHRUV_PANT.pdf</b>: 100 assignments, IIIT Bhopal, CSE(CS). Every topic in the record is covered. The easy ones are short. The hard ones (<span class="tag hard">HARD</span>) get diagrams, animations you can step through, and the tricky parts examiners love to ask.</p>
+  <p><span class="pill">Press <b>Next ▶</b> on any animated box</span><span class="pill">All outputs below were really run</span><span class="pill">Pink boxes = viva questions</span></p>
+</header>
+
+<h2 class="sec" id="s0"><span class="num">0</span>Read this first</h2>
+<p class="lead">Your record is split into 7 blocks by date. Learn the idea behind each block and you can answer any of the 100 assignments.</p>
+<table>
+<tr><th>Block</th><th>Assignments</th><th>Date</th><th>Big idea</th></tr>
+<tr><td>1 Basics &amp; I/O</td><td>1–10</td><td>23/07/26</td><td>variables, types, input, arithmetic, swapping</td></tr>
+<tr><td>2 Operators</td><td>11–20</td><td>23/07/26</td><td>comparison, logic, assignment, identity, membership, precedence</td></tr>
+<tr><td>3 Decisions</td><td>21–25</td><td>29/07/26</td><td>if / elif / else</td></tr>
+<tr><td>4 Loops</td><td>26–40</td><td>29/07/26</td><td>for, while, break/continue/pass, number algorithms, patterns</td></tr>
+<tr><td>5 OOP</td><td>41–60</td><td>05/08/26</td><td>classes, inheritance, encapsulation, abstraction, operator overloading</td></tr>
+<tr><td>6 Data structures</td><td>61–80</td><td>17/09/26</td><td>list, tuple, set, dict</td></tr>
+<tr><td>7 Functions</td><td>81–100</td><td>03/10/26</td><td>functions, recursion, lambda, map/filter/reduce, generators, decorators</td></tr>
+</table>
+
+<div class="box bug"><b>Index does not match the pages</b>
+The index (page 2–3) says: 36 Armstrong, 37 Even/odd sums, 38 Count digits, 39 Break/continue/pass, <b>40 Pattern printing</b>. But inside the record: <b>36 is star patterns</b>, 37 even/odd sums, 38 count digits, 39 break/continue/pass and <b>40 is the menu-driven calculator</b>. <b>There is no Armstrong program in the pages.</b> If anyone asks, say the index was written from the plan and the pages were finished in a different order, then show the Armstrong program from unit 4 below. Be ready to explain it calmly.</div>
+
+<h3>Small mistakes in the record an examiner can spot (know them before they do)</h3>
+<table>
+<tr><th>#</th><th>What the code does</th><th>What it should do</th></tr>
+<tr><td>A3</td><td>prints <code>w, x, w, x, y, z</code>: <b>v (10) is never printed</b>, w and x appear twice</td><td>print <code>v, w, x, y, z</code> once each</td></tr>
+<tr><td>A6</td><td>"Perimeter" is <code>l + b</code></td><td><code>2 * (l + b)</code></td></tr>
+<tr><td>A17</td><td>title says <b>average</b>, but only prints the <b>Sum</b></td><td>add <code>print("Average:", sum / 5)</code></td></tr>
+<tr><td>A14</td><td><code>a is c</code> is <code>True</code> only because Python reuses identical short strings</td><td>use <code>==</code> to compare values; <code>is</code> is for "same object"</td></tr>
+<tr><td>A15, A17, A19</td><td>variables named <code>str</code> and <code>sum</code> hide Python's built-in <code>str()</code> and <code>sum()</code></td><td>use <code>text</code>, <code>total</code></td></tr>
+<tr><td>A20, A5</td><td>division by zero crashes (<code>ZeroDivisionError</code>); A40 handles it</td><td>check <code>y != 0</code></td></tr>
+<tr><td>A30, A34, A35</td><td>no check for negative input (factorial of −3 prints 1)</td><td>validate input</td></tr>
+<tr><td>A32 vs A91</td><td>A32 tests divisors up to <code>num-1</code>. A91 stops at <code>√n</code> (faster)</td><td>mention both; A91 is the efficient one</td></tr>
+<tr><td>A52</td><td>"method overloading" is done with default arguments. Python has <b>no true overloading</b></td><td>say so (details in section 5)</td></tr>
+<tr><td>A58</td><td><code>withdraw()</code> never checks the balance: withdrawing 5000 from 1000 gives −4000</td><td>add <code>if amount &gt; self.balance: refuse</code></td></tr>
+<tr><td>A60</td><td>title says "polymorphism", but only one subclass exists</td><td>add a second subclass with its own <code>show()</code></td></tr>
+<tr><td>A99, A100</td><td>decorators without <code>@wraps</code> (A98 has it): the decorated function loses its name</td><td>add <code>@wraps(func)</code></td></tr>
+</table>
+
+<!-- ================= UNIT 1 ================= -->
+<h2 class="sec" id="u1"><span class="num">1</span>Basics, variables, input, arithmetic</h2>
+<p class="lead">Assignments 1–10 · plain-language: a program is a list of instructions; variables are labelled boxes; <code>print</code> shows things; <code>input</code> asks for things.</p>
+
+<h3>A1–A2 · <code>print()</code> and variables</h3>
+<ul>
+<li><code>print("Hello World")</code> shows text on screen. Text in quotes is a <b>string</b>. <code>print("a", b)</code> separates items with a space. <code>"\n"</code> means "new line".</li>
+<li>A <b>variable</b> is a name pointing to a value: <code>name = "Dhruv"</code>. No type declaration needed: Python is <b>dynamically typed</b> (the type belongs to the value, not the name).</li>
+</ul>
+
+<h3>A3 · The four basic data types</h3>
+<table><tr><th>Type</th><th>Example</th><th>Meaning</th></tr>
+<tr><td><code>int</code></td><td><code>10</code></td><td>whole number (unlimited size in Python)</td></tr>
+<tr><td><code>float</code></td><td><code>20.67</code></td><td>decimal number (approximate: <code>0.1 + 0.2</code> is <code>0.30000000000000004</code>)</td></tr>
+<tr><td><code>bool</code></td><td><code>True</code></td><td>yes/no; it is a subtype of int (<code>True + True == 2</code>)</td></tr>
+<tr><td><code>str</code></td><td><code>"bcde"</code> or <code>'a'</code></td><td>text; there is no separate <code>char</code> type; <code>'a'</code> is just a 1-letter string</td></tr></table>
+<p>Check a type with <code>type(x)</code>. Convert with <code>int()</code>, <code>float()</code>, <code>str()</code>, <code>bool()</code>.</p>
+<pre><code>print("\n", w, "\n", x, "\n", w, "\n", x, "\n", y, "\n", z)   # your A3 line</code></pre>
+<div class="out"> 20.67
+ True
+ 20.67
+ True
+ a
+ bcde</div>
+<div class="box bug"><b>Spot the bug</b>The program creates <code>v = 10</code> but never prints it, and prints <code>w</code> and <code>x</code> twice. (Real output above.)</div>
+
+<h3>A4–A5 · Input and arithmetic <span class="tag">KEY</span></h3>
+<div class="box gotcha"><b>input() always gives text</b><code>input()</code> returns a <b>string</b>, even if you type 5. <code>"5" + "3"</code> is <code>"53"</code>! That is why every program wraps it: <code>int(input(...))</code> (whole number) or <code>float(input(...))</code> (decimals). If the user types letters, <code>int()</code> raises <code>ValueError</code>.</div>
+<table><tr><th>Operator</th><th>Name</th><th>7 and 2</th><th>Note</th></tr>
+<tr><td><code>+ - *</code></td><td>add, subtract, multiply</td><td>9, 5, 14</td><td></td></tr>
+<tr><td><code>/</code></td><td>true division</td><td><code>3.5</code></td><td><b>always a float</b>, even <code>6 / 2</code> is <code>3.0</code></td></tr>
+<tr><td><code>//</code></td><td>floor division</td><td><code>3</code></td><td>rounds <b>down</b>: <code>-7 // 2</code> is <code>-4</code>, not −3</td></tr>
+<tr><td><code>%</code></td><td>modulo (remainder)</td><td><code>1</code></td><td>used for even/odd (<code>n % 2</code>), digits (<code>n % 10</code>)</td></tr>
+<tr><td><code>**</code></td><td>power</td><td><code>49</code></td><td>right-to-left: <code>2 ** 3 ** 2</code> is 512</td></tr></table>
+
+<h3>A6–A7 · Rectangle and circle (formulas)</h3>
+<p>Rectangle: area = l × b, perimeter = <b>2(l + b)</b> (your record prints <code>l + b</code>, see the bug table). Circle: circumference = 2πr, area = πr². Your code fixes <code>pi = 3.14159</code>; the <code>math</code> module has <code>math.pi</code>.</p>
+
+<h3>A8–A9 · Swapping two numbers <span class="tag hard">HARD (viva favourite)</span></h3>
+<p>With a temporary variable you need a third box so you don't lose a value. Without one, Python lets you write <code>a, b = b, a</code>. Why does that work? The right side <code>b, a</code> is built <b>first</b> as a tuple (7, 6) in memory, and <b>then</b> unpacked into <code>a</code> and <code>b</code>.</p>
+<div id="d-swap"></div>
+<div class="box viva"><b>Viva</b>"How does <code>a, b = b, a</code> work without a temp?" → <i>Python evaluates the whole right side into a tuple first, then assigns left to right. The tuple is the hidden temporary.</i></div>
+
+<h3>A10 · Celsius ↔ Fahrenheit</h3>
+<p><code>F = C × 9/5 + 32</code> and <code>C = (F − 32) × 5/9</code>. Use <code>float(input())</code> so decimals work. Check: 100 °C → 212 °F.</p>
+
+<!-- ================= UNIT 2 ================= -->
+<h2 class="sec" id="u2"><span class="num">2</span>Operators</h2>
+<p class="lead">Assignments 11–20 · operators are the verbs of Python.</p>
+
+<h3>A11 · Relational (comparison) operators</h3>
+<p><code>&lt; &gt; &lt;= &gt;= == !=</code> always give <code>True</code> or <code>False</code>. A very common mistake: <code>=</code> <b>assigns</b>, <code>==</code> <b>compares</b>.</p>
+
+<h3>A12 · Logical operators <span class="tag hard">short-circuit</span></h3>
+<table><tr><th>Expression</th><th>Result</th><th>Rule</th></tr>
+<tr><td><code>True and False</code></td><td><code>False</code></td><td><code>and</code>: true only if <b>both</b> are true</td></tr>
+<tr><td><code>True or False</code></td><td><code>True</code></td><td><code>or</code>: true if <b>at least one</b> is true</td></tr>
+<tr><td><code>not True</code></td><td><code>False</code></td><td>flips it</td></tr></table>
+<div class="box gotcha"><b>Short-circuit</b><code>and</code> stops at the first <b>false</b> side, <code>or</code> stops at the first <b>true</b> side, and the right side is never evaluated. That is why <code>y != 0 and x / y &gt; 1</code> never divides by zero. Also, <code>and</code>/<code>or</code> return one of their <b>operands</b>, not always True/False: <code>0 or "hi"</code> is <code>"hi"</code>.</div>
+
+<h3>A13 · Assignment operators (trace it)</h3>
+<p><code>x += 5</code> means <code>x = x + 5</code>. Your program starts <code>var = 1</code> and applies them one by one. Real values:</p>
+<table class="tbl"><tr><th>statement</th><th>var after</th><th>why</th></tr>
+<tr><td>start</td><td>1</td><td></td></tr><tr><td><code>+= 5</code></td><td>6</td><td>1+5</td></tr><tr><td><code>-= 2</code></td><td>4</td><td></td></tr><tr><td><code>*= 2</code></td><td>8</td><td></td></tr>
+<tr><td><code>//= 2</code></td><td>4</td><td>floor division, still int</td></tr><tr><td><code>/= 2</code></td><td><b>2.0</b></td><td><code>/</code> makes it a <b>float</b></td></tr>
+<tr><td><code>**= 3</code></td><td>8.0</td><td>2.0³</td></tr><tr><td><code>%= 7</code></td><td>1.0</td><td>8.0 mod 7</td></tr></table>
+
+<h3>A14 · Identity operators: <code>is</code> vs <code>==</code> <span class="tag hard">HARD</span></h3>
+<p><code>==</code> asks <b>"are the values equal?"</b>. <code>is</code> asks <b>"are they the very same object in memory?"</b>. Names are just labels (arrows) pointing at objects.</p>
+<div id="d-is"></div>
+<pre><code>a = "Dhruv"; b = "Kunal"; c = "Dhruv"
+print(a is b)       # False
+print(a is c)       # True  (Python reuses the identical short string)
+print(a is not c)   # False</code></pre>
+<div class="out">False
+True
+False</div>
+<div class="box gotcha"><b>Why is <code>a is c</code> True?</b>Python <b>interns</b> (reuses) short, simple strings and small integers (−5 to 256). It is an optimisation, not a promise. Two equal lists are never the same object: <code>[1] is [1]</code> → False but <code>[1] == [1]</code> → True. Rule: use <code>==</code> for values; use <code>is</code> only for <code>None</code> (<code>x is None</code>).</div>
+<div class="box viva"><b>Viva</b>"Difference between <code>==</code> and <code>is</code>?" → <i>== compares values, is compares identity (memory address, <code>id()</code>).</i></div>
+
+<h3>A15 · Membership operators</h3>
+<p><code>in</code> / <code>not in</code> test if something is inside a string, list, tuple, set or dict (dict: checks <b>keys</b>). <code>"orl" in "Hello World"</code> is True (substring). Your A15 named the variable <code>str</code>, which hides the built-in <code>str()</code>.</p>
+
+<h3>A16–A17 · Interest and average</h3>
+<ul><li>Simple interest SI = P·R·T / 100. Compound: A = P(1 + R/100)<sup>T</sup>, so CI = A − P.</li>
+<li>Average = sum ÷ count. The record's A17 loops five times with <code>for i in range(0, 5)</code> and adds into <code>sum</code> but forgets to divide (see bug table).</li></ul>
+
+<h3>A18 · Operator precedence <span class="tag hard">HARD</span></h3>
+<p>Precedence = which operator is done first. From highest to lowest (the ones in your record):</p>
+<table class="tbl"><tr><th>level</th><th>operators</th></tr>
+<tr><td>1 (first)</td><td><code>( )</code> brackets</td></tr><tr><td>2</td><td><code>**</code> (right-to-left)</td></tr><tr><td>3</td><td><code>*  /  //  %</code> (left-to-right)</td></tr>
+<tr><td>4</td><td><code>+  -</code></td></tr><tr><td>5</td><td>comparisons <code>&lt; &gt; == !=</code>, <code>in</code>, <code>is</code></td></tr><tr><td>6</td><td><code>not</code> → <code>and</code> → <code>or</code></td></tr></table>
+<div id="d-prec"></div>
+<div class="out">14
+20
+8.0
+512
+2</div>
+<p>Those are your five lines of A18, really run. Memory trick: <b>PEMDAS</b> with <code>**</code> as the exponent.</p>
+
+<h3>A19–A20 · Grade and calculator</h3>
+<p>A19: total of 5 marks → percentage = total / 5 → <code>if/elif</code> chain picks the grade (≥90 A, ≥75 B, ≥60 C, else D). A20: two numbers and four operators; remember to guard division by zero.</p>
+
+<!-- ================= UNIT 3 ================= -->
+<h2 class="sec" id="u3"><span class="num">3</span>Decisions: if / elif / else</h2>
+<p class="lead">Assignments 21–25 · the program picks <b>one</b> path.</p>
+<pre><code>if num &gt; 0:        # checked first
+    print("positive")
+elif num &lt; 0:      # checked only if the first was False
+    print("negative")
+else:              # runs if every test above was False
+    print("zero")</code></pre>
+<ul>
+<li><b>Indentation is the syntax</b>: the indented lines are the block. Mixing tabs and spaces gives <code>IndentationError</code>.</li>
+<li>Python stops at the <b>first</b> true branch. So <b>order matters</b>.</li>
+<li>A21 positive/negative/zero · A22 even/odd uses <code>num % 2 == 0</code> · A23 largest of three uses <code>and</code> · A25 grade bands (≥90, ≥80, ≥70, ≥60, else F).</li>
+</ul>
+
+<h3>A24 · Leap year <span class="tag hard">order matters</span></h3>
+<p>Rule: divisible by 400 → leap. Else divisible by 100 → <b>not</b> leap. Else divisible by 4 → leap. Else not.</p>
+<div id="d-leap"></div>
+<div class="box gotcha"><b>Why the order is 400, then 100, then 4</b>1900 is divisible by 4 and 100 but not 400, so it is <b>not</b> a leap year. If you tested <code>% 4</code> first you would wrongly say "leap" for 1900. One-line version: <code>(y % 4 == 0 and y % 100 != 0) or y % 400 == 0</code>.</div>
+
+<!-- ================= UNIT 4 ================= -->
+<h2 class="sec" id="u4"><span class="num">4</span>Loops and classic algorithms</h2>
+<p class="lead">Assignments 26–40 · loops repeat; the algorithms are small recipes you should be able to trace by hand.</p>
+
+<h3>A26–A29 · <code>for</code>, <code>while</code>, <code>range()</code></h3>
+<ul>
+<li><code>for i in range(1, n + 1)</code>: <code>range(start, stop, step)</code> counts from <b>start</b> up to but <b>not including stop</b>. That is why you write <code>n + 1</code> to include <code>n</code>. <code>range(5)</code> is 0,1,2,3,4. <code>range(n, 0, -1)</code> counts down n…1.</li>
+<li><code>while cond:</code> repeats while the condition is True. You must change something inside (<code>n = n - 1</code>) or it loops forever.</li>
+<li><b>for</b> when you know how many times (or a collection to walk); <b>while</b> when you repeat until something happens.</li>
+<li>A28 multiplication table: <code>print(num, "x", i, "=", num * i)</code>. A29 sum of 1..N (accumulator starting at 0); closed form is <code>n(n+1)/2</code>.</li>
+</ul>
+
+<h3>A30 · Factorial</h3>
+<p>n! = 1·2·3···n, with 0! = 1. Accumulator starts at <b>1</b> (not 0!). <code>5! = 120</code>. See A83 for the recursive version.</p>
+
+<h3>A31 · Fibonacci <span class="tag">trace table</span></h3>
+<pre><code>a = 0; b = 1
+for i in range(n):
+    print(a, end=" ")     # end=" " keeps output on one line
+    s = a + b             # next term
+    a = b
+    b = s                 # shift the window forward</code></pre>
+<p>Each new number is the sum of the previous two: 0 1 1 2 3 5 8 … The trio of lines shifts a "two-number window" along the sequence (the generator in A95 uses <code>a, b = b, a + b</code>).</p>
+
+<h3>A32–A33 · Prime numbers</h3>
+<p>A prime has exactly two divisors: 1 and itself. 1 and numbers below are <b>not</b> prime. Idea: try dividing by 2, 3, …; the first divisor found proves "not prime", so <code>break</code>.</p>
+<div id="d-prime"></div>
+<div class="box tip"><b>Optimisation</b>You only need to test up to <b>√n</b>, because divisors come in pairs (a × b = n means one of them is ≤ √n). A32 and A33 test to <code>num-1</code> (slow). A91 uses <code>int(n ** 0.5) + 1</code> (fast).</div>
+
+<h3>A34–A35 · Reverse a number, palindrome <span class="tag hard">digit extraction</span></h3>
+<p>Two tools: <code>num % 10</code> gives the <b>last digit</b>; <code>num // 10</code> <b>removes</b> the last digit. Build the reverse with <code>rev = rev * 10 + digit</code>.</p>
+<div id="d-rev"></div>
+<p>Palindrome: reverse the number and compare with the original (<code>org == rev</code>). 121 → 121 palindrome; 123 → 321 not. A38 count digits uses the same <code>// 10</code> shrinking with a counter (and handles 0 and negatives).</p>
+
+<h3>The Armstrong number (in the index, missing from the pages)</h3>
+<p>A number equals the sum of its digits each raised to the power of the <b>number of digits</b>. 153 = 1³ + 5³ + 3³ = 1 + 125 + 27 = 153 ✓.</p>
+<pre><code>num = int(input("Enter a number: "))
+digits = len(str(num))            # how many digits
+total, temp = 0, num
+while temp &gt; 0:
+    d = temp % 10                 # last digit
+    total += d ** digits
+    temp //= 10
+print("Armstrong" if total == num else "Not Armstrong")</code></pre>
+
+<h3>A36 · Star patterns with nested loops <span class="tag hard">HARD</span></h3>
+<p>A loop <b>inside</b> a loop. The <b>outer</b> loop is the row number; the <b>inner</b> loop prints the stars/spaces in that row. <code>print(end=" ")</code> stays on the line; the bare <code>print()</code> at the end of each row starts a new line. Try it: move the slider and watch all three patterns from your record.</p>
+<div class="card" id="d-pat"></div>
+<div class="box tip"><b>How to design any pattern</b>For row <code>i</code> of <code>n</code>, ask two questions: how many spaces first, and how many stars. Left triangle: 0 spaces, <code>i</code> stars. Right (inverted) triangle: stars <code>n-i+1</code> going down. Pyramid (your "combined"): <code>n-i</code> spaces then <code>2i-1</code> stars.</div>
+
+<h3>A37 · Sum of even and odd numbers</h3>
+<p>Two accumulators; <code>i % 2 == 0</code> decides which one gets <code>i</code>. For N = 10: even sum 30, odd sum 25.</p>
+
+<h3>A39 · <code>break</code>, <code>continue</code>, <code>pass</code> <span class="tag hard">compare all three</span></h3>
+<table><tr><th>statement</th><th>effect</th><th>output of your loop (1..6, special at 5)</th></tr>
+<tr><td><code>break</code></td><td>leave the loop completely</td><td>1 2 3 4 "only till 5"</td></tr>
+<tr><td><code>continue</code></td><td>skip the rest of <b>this</b> round, go to the next</td><td>1 2 3 4 "skips 5" 6</td></tr>
+<tr><td><code>pass</code></td><td>does nothing (a placeholder where Python needs a statement)</td><td>1 2 3 4 5 6</td></tr></table>
+<div id="d-bcp"></div>
+<div class="box tip"><b>for-else (bonus)</b>A loop can have an <code>else</code> that runs only if the loop finished <b>without</b> <code>break</code>. It is the neat way to write the prime check: <code>for i in range(2, n): if n % i == 0: break  else: print("prime")</code>.</div>
+
+<h3>A40 · Menu-driven calculator</h3>
+<p><code>while True:</code> repeats the menu forever; the loop only ends when the user chooses 5 and you hit <code>break</code>. Inside, an <code>if/elif</code> chain picks the operation and division checks <code>b != 0</code>. This is the pattern behind every "menu-driven program" (also A80).</p>
+
+<!-- ================= UNIT 5 ================= -->
+<h2 class="sec" id="u5"><span class="num">5</span>Object-Oriented Programming</h2>
+<p class="lead">Assignments 41–60 · this block is where most viva questions come from. Think: a <b>class</b> is a blueprint, an <b>object</b> is a thing built from it.</p>
+
+<h3>A41–A43 · Class, object, <code>self</code>, <code>__init__</code></h3>
+<ul>
+<li><code>class Student:</code> defines the blueprint. <code>s1 = Student()</code> builds an <b>object</b> (an <b>instance</b>).</li>
+<li><b>Instance variables</b> (<code>self.name</code>) belong to <b>one object</b>. <b>Instance methods</b> take <code>self</code> as the first parameter: <code>self</code> is "this object". When you write <code>s1.display()</code> Python really calls <code>Student.display(s1)</code>.</li>
+<li><code>__init__(self, name, age)</code> is the <b>constructor</b> (strictly, the initialiser). Python calls it automatically right after the object is created so it starts with its data. (A42 sets data with <code>setData()</code> after creation; A43 does it properly in <code>__init__</code>.)</li>
+<li>A41 uses <code>pass</code>: an empty class (a placeholder).</li>
+</ul>
+<div class="box viva"><b>Viva</b>"What is self?" → <i>A reference to the current object, passed automatically as the first argument of every instance method. The name self is a convention.</i> · "Is __init__ a constructor?" → <i>It initialises an already-created object (the real creator is <code>__new__</code>), but everyone calls it the constructor.</i></div>
+
+<h3>A44–A45 · Class variables, <code>@classmethod</code>, <code>@staticmethod</code> <span class="tag hard">compare the three</span></h3>
+<table><tr><th></th><th>instance method</th><th><code>@classmethod</code></th><th><code>@staticmethod</code></th></tr>
+<tr><td>first parameter</td><td><code>self</code> (the object)</td><td><code>cls</code> (the class)</td><td>none</td></tr>
+<tr><td>can read/change</td><td>object data and class data</td><td>class data</td><td>neither (just a helper function placed in the class)</td></tr>
+<tr><td>called by</td><td><code>obj.m()</code></td><td><code>Class.m()</code> or <code>obj.m()</code></td><td><code>Class.m()</code></td></tr>
+<tr><td>your example</td><td>A42 <code>display</code></td><td>A44 <code>showCollege</code></td><td>A45 <code>greet</code></td></tr></table>
+<p>A <b>class variable</b> (<code>college = "IIIT Bhopal"</code>) is shared by every object. An <b>instance variable</b> is per object. Watch the trap:</p>
+<pre><code>class S: college = "IIIT"
+a, b = S(), S()
+a.college = "X"           # creates an INSTANCE variable on a only
+print(a.college, b.college, S.college)</code></pre>
+<div class="out">X IIIT IIIT</div>
+
+<h3>A46–A50 · Inheritance (5 kinds) <span class="tag hard">HARD with diagrams</span></h3>
+<p><b>Inheritance</b> = a child class automatically gets the parent's methods (reuse). Syntax: <code>class Dog(Animal):</code>.</p>
+<div class="grid2" id="inh-figs"></div>
+<table><tr><th>Kind</th><th>Meaning</th><th>Your assignment</th></tr>
+<tr><td>Single</td><td>one parent → one child</td><td>A46 Animal → Dog</td></tr>
+<tr><td>Multilevel</td><td>a chain (grandparent → parent → child)</td><td>A47 Grandfather → Father → Son</td></tr>
+<tr><td>Multiple</td><td>one child, <b>two or more</b> parents</td><td>A48 <code>Child(Father, Mother)</code></td></tr>
+<tr><td>Hierarchical</td><td>one parent, <b>many</b> children</td><td>A49 Parent → Child1, Child2</td></tr>
+<tr><td>Hybrid</td><td>a mix of the above (diamond)</td><td>A50 A → B, C → D</td></tr></table>
+
+<h3>The diamond problem and MRO <span class="tag hard">HARD</span></h3>
+<p>In A50, class <code>D(B, C)</code> inherits from B and C, and both inherit from A. If <code>D</code> calls a method that exists in several places, <b>which one wins</b>? Python answers with the <b>Method Resolution Order (MRO)</b>, computed by the <b>C3 linearisation</b> algorithm. It guarantees: children before parents, and the order you wrote the parents in. Python looks for a method along this list and uses the <b>first</b> match.</p>
+<pre><code>print([k.__name__ for k in D.__mro__])</code></pre>
+<div class="out">['D', 'B', 'C', 'A', 'object']</div>
+<div id="d-mro"></div>
+<div class="box viva"><b>Viva</b>"How does Python solve the diamond problem?" → <i>C3 MRO: each class appears once, in a consistent order; you can see it with <code>D.__mro__</code> or <code>D.mro()</code>. <code>A</code> is visited only once, after both B and C.</i> · "What if B and C both define <code>show()</code>?" → <i>D().show() runs B's, because B comes first in the MRO. <code>super()</code> follows the same order.</i></div>
+
+<h3>A51 · Method overriding vs A52 overloading <span class="tag hard">HARD</span></h3>
+<ul>
+<li><b>Overriding</b>: a child class <b>redefines</b> a method it inherited, with the same name. The child's version runs. (A51: <code>Dog.sound()</code> replaces <code>Animal.sound()</code>.) This is <b>runtime polymorphism</b>.</li>
+<li><b>Overloading</b>: several methods with the same name but different parameters. <b>Python does not support this.</b> If you define a method twice, the <b>last one silently replaces the first</b>:</li>
+</ul>
+<pre><code>class X:
+    def add(self, a): return 1
+    def add(self, a, b): return 2     # replaces the first
+X().add(1)</code></pre>
+<div class="out">TypeError: X.add() missing 1 required positional argument: 'b'</div>
+<p>A52 gets the same effect with <b>default arguments</b> (<code>def add(self, a, b=0, c=0)</code>), so <code>add(6)</code>, <code>add(6,7)</code>, <code>add(6,7,9)</code> all work. Other ways: <code>*args</code>, or <code>functools.singledispatch</code> for type-based overloads.</p>
+
+<h3>A53 · Encapsulation: public, protected, private <span class="tag hard">name mangling</span></h3>
+<p>Encapsulation = keep the data and the code that uses it together, and <b>control access</b>.</p>
+<table><tr><th>Name</th><th>Kind</th><th>Really enforced?</th></tr>
+<tr><td><code>name</code></td><td>public</td><td>free to use</td></tr>
+<tr><td><code>_branch</code></td><td>"protected" (one underscore)</td><td><b>No.</b> Only a convention: "please don't touch from outside"</td></tr>
+<tr><td><code>__roll</code></td><td>"private" (two underscores)</td><td>Python <b>renames</b> it to <code>_Student__roll</code> (name mangling), so <code>s.__roll</code> fails, but <code>s._Student__roll</code> still works</td></tr></table>
+<pre><code>s = Student()
+print(s.__dict__)
+print(s.__roll)</code></pre>
+<div class="out">{'name': 'Dhruv', '_branch': 'CSE CS', '_Student__roll': 101}
+AttributeError: 'Student' object has no attribute '__roll'</div>
+<div class="box viva"><b>Viva</b>"Is Python's private really private?" → <i>No. Name mangling just makes accidental access hard. Python's philosophy is "we are all consenting adults". For controlled access use getters/setters or <code>@property</code>.</i></div>
+
+<h3>A54 · Abstraction with <code>ABC</code></h3>
+<p><b>Abstraction</b> = show <b>what</b> something does, hide <b>how</b>. An <b>abstract class</b> (inherit from <code>ABC</code>) declares <code>@abstractmethod</code>s that every child <b>must</b> implement. You <b>cannot create an object</b> of the abstract class itself:</p>
+<pre><code>Shape()          # TypeError: Can't instantiate abstract class Shape ...
+Square().area()  # works, because Square implemented area()</code></pre>
+<p>It acts as a contract. (In A60, <code>Person</code> is abstract and <code>Student</code> implements <code>show()</code>.)</p>
+
+<h3>A55 · Operator overloading with magic (dunder) methods</h3>
+<p>Operators call special methods: <code>a + b</code> → <code>a.__add__(b)</code>, <code>a - b</code> → <code>__sub__</code>, <code>a * b</code> → <code>__mul__</code>, <code>a == b</code> → <code>__eq__</code>, <code>len(a)</code> → <code>__len__</code>, <code>print(a)</code> → <code>__str__</code>. Defining them lets <b>your own class</b> work with operators: <code>Number(20) + Number(10)</code> gives 30. (Tip: return a new <code>Number</code> instead of a plain int if you want to keep chaining.)</p>
+
+<h3>A56–A57 · Composition vs aggregation <span class="tag hard">same code, different meaning</span></h3>
+<p>Both mean "has-a" (a <b>Student has an Address</b>, a <b>Department has an Employee</b>). The difference is <b>lifetime</b>:</p>
+<div class="grid2">
+<div class="card"><h4>Composition (A56) "owns"</h4><p>The part <b>cannot live without</b> the whole. Student and Address: when the student is deleted, the address goes too. Usually the whole <b>creates</b> the part inside itself.</p></div>
+<div class="card"><h4>Aggregation (A57) "uses"</h4><p>The part <b>exists independently</b>. Employee Amit is created outside and handed to the Department; if the department is deleted, Amit still exists.</p></div>
+</div>
+<div class="box gotcha"><b>Honest note about the record</b>Python cannot enforce the difference. In your A56 the Address is created outside and passed in, which is technically closer to aggregation. Say: "the distinction is in the <b>design intent</b>: composition creates and owns the part, aggregation receives an existing object."</div>
+
+<h3>A58–A60 · Small systems</h3>
+<ul>
+<li><b>A58 Bank account</b>: <code>deposit</code> adds, <code>withdraw</code> subtracts, <code>showBalance</code> prints. Improvement: refuse a withdrawal larger than the balance.</li>
+<li><b>A59 Library</b>: object holds a book; <code>issueBook</code>/<code>returnBook</code> print messages. Improvement: a list of books and an "issued" status.</li>
+<li><b>A60 Student management</b> uses the four pillars:
+<table><tr><th>Pillar</th><th>Where in A60</th></tr>
+<tr><td>Abstraction</td><td><code>Person(ABC)</code> with abstract <code>show()</code></td></tr>
+<tr><td>Inheritance</td><td><code>Student(Person)</code></td></tr>
+<tr><td>Encapsulation</td><td><code>self.__name</code>, <code>self.__roll</code> (private)</td></tr>
+<tr><td>Polymorphism</td><td>the same call <code>.show()</code> works on any Person subclass. <b>The record has only one subclass</b>, so add <code>Teacher(Person)</code> with its own <code>show()</code> to show it.</td></tr></table></li></ul>
+<div class="box viva"><b>Viva</b>"Name the four pillars of OOP" → <i>Encapsulation, Abstraction, Inheritance, Polymorphism.</i> Have one line for each and point to A60.</div>
+
+<!-- ================= UNIT 6 ================= -->
+<h2 class="sec" id="u6"><span class="num">6</span>List, tuple, set, dictionary</h2>
+<p class="lead">Assignments 61–80 · four containers. Choosing the right one is the whole skill.</p>
+<table><tr><th></th><th>list <code>[ ]</code></th><th>tuple <code>( )</code></th><th>set <code>{ }</code></th><th>dict <code>{k: v}</code></th></tr>
+<tr><td>ordered?</td><td>yes</td><td>yes</td><td><b>no</b></td><td>yes (insertion order, Python 3.7+)</td></tr>
+<tr><td>changeable (mutable)?</td><td>yes</td><td><b>no</b></td><td>yes</td><td>yes</td></tr>
+<tr><td>duplicates?</td><td>allowed</td><td>allowed</td><td><b>not allowed</b></td><td>keys unique, values may repeat</td></tr>
+<tr><td>access by</td><td>index <code>a[0]</code></td><td>index</td><td>no index; test with <code>in</code></td><td>key <code>d["name"]</code></td></tr>
+<tr><td>use it for</td><td>a sequence you edit</td><td>fixed record, dict key</td><td>uniqueness, set maths</td><td>look-ups by name</td></tr></table>
+
+<h3>A61–A67 · Lists</h3>
+<div id="d-list"></div>
+<table><tr><th>Method</th><th>Effect</th><th>Gotcha</th></tr>
+<tr><td><code>append(x)</code></td><td>add at the end</td><td>fast</td></tr>
+<tr><td><code>insert(i, x)</code></td><td>add at index i</td><td>shifts everything after it (slower)</td></tr>
+<tr><td><code>remove(x)</code></td><td>removes the <b>first value</b> equal to x</td><td>error if x is missing</td></tr>
+<tr><td><code>pop()</code> / <code>pop(i)</code></td><td>removes and <b>returns</b> the last / index i item</td><td>different from <code>remove</code>: pop uses a position</td></tr>
+<tr><td><code>sorted(L)</code></td><td>returns a <b>new</b> sorted list</td><td><code>L.sort()</code> sorts <b>in place</b> and returns None</td></tr></table>
+<ul>
+<li><b>A62–A63</b> <code>max()</code>, <code>min()</code>, <code>sum()</code>, <code>len()</code>; average = <code>sum(L) / len(L)</code>.</li>
+<li><b>A64 Linear search</b>: check each element in order until found. <b>O(n)</b>: in the worst case you look at all n items. (A sorted list could use binary search, O(log n).)</li>
+<li><b>A65</b> <code>sorted(numbers)</code> / <code>sorted(numbers, reverse=True)</code>. Python's sort is <b>Timsort</b>, O(n log n).</li>
+<li><b>A66 Remove duplicates</b> keeps the <b>original order</b> (check <code>not in unique</code>, then append). <b>A73</b> does it with <code>list(set(numbers))</code>: shorter and faster, but the <b>order is lost</b> (e.g. 9 numbers came out as <code>[1, 99, 5, 40, 10, 20, 30]</code>).</li>
+<li><b>A67 Merge</b>: <code>list1 + list2</code> makes a new list. <code>list1.extend(list2)</code> changes list1 in place.</li>
+</ul>
+<div class="box gotcha"><b>Lists are mutable and shared</b><code>b = a</code> does <b>not</b> copy: both names point to the same list. Use <code>a.copy()</code> or <code>a[:]</code>. This is why A79 uses <code>dict1.copy()</code> before <code>update()</code>.</div>
+
+<h3>A68–A70 · Tuples</h3>
+<p>Like a list that can never change. Indexing <code>t[2]</code>, slicing <code>t[1:4]</code> (start included, <b>end excluded</b>), concatenation <code>t1 + t2</code>, <code>t.count(x)</code>, <code>max/min</code>. Why use one? safer data, slightly faster, and tuples can be <b>dictionary keys</b>. A one-item tuple needs a comma: <code>(5,)</code>.</p>
+<div id="d-slice"></div>
+
+<h3>A71–A74 · Sets <span class="tag hard">set maths</span></h3>
+<ul>
+<li>Unordered, no duplicates, no indexing. Items must be <b>hashable</b> (a list cannot go in a set, a tuple can).</li>
+<li><code>add(x)</code>, <code>update([..])</code> adds many, <code>remove(x)</code> (<b>KeyError</b> if missing) vs <code>discard(x)</code> (silent). Your A71 printed <code>{40, 10, 50, 60, 30}</code>, and the order is not guaranteed.</li>
+<li><b>Fast look-up</b>: <code>x in a_set</code> is about O(1); in a list it is O(n). A set stores items in a hash table.</li>
+</ul>
+<p>The four operations of A72 (play with the Venn diagram, set1 = {1,2,3,4}, set2 = {3,4,5,6}):</p>
+<div id="d-venn"></div>
+<p><b>A74</b> <code>set2.issubset(set1)</code> → every element of set2 is also in set1; <code>set1.issuperset(set2)</code> is the same fact seen from the other side. Operators: <code>&lt;=</code> subset, <code>&gt;=</code> superset.</p>
+
+<h3>A75–A80 · Dictionaries <span class="tag hard">frequency counting</span></h3>
+<ul>
+<li><code>d["branch"] = "CSE"</code> inserts <b>or updates</b> (same syntax). <code>del d["branch"]</code> deletes. <code>d["missing"]</code> raises <b>KeyError</b>; <code>d.get("missing", 0)</code> returns a default instead.</li>
+<li><code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code> are <b>views</b> (live windows onto the dict), printed as <code>dict_keys([...])</code> etc. <code>for key, value in d.items():</code> walks pairs.</li>
+<li><b>A77–A78 Frequency</b>: the classic pattern <code>freq[x] = freq.get(x, 0) + 1</code> ("take what is there, or 0, and add one"). Watch it build the counts for "hello":</li>
+</ul>
+<div id="d-freq"></div>
+<ul>
+<li><b>A78</b> same with <code>sentence.split()</code> (cuts text into words). <code>collections.Counter</code> does it in one line.</li>
+<li><b>A79 Merge</b>: <code>result = dict1.copy(); result.update(dict2)</code>. Python 3.9+: <code>dict1 | dict2</code>. If a key is in both, the <b>later value wins</b>.</li>
+<li><b>A80 Student database</b>: a menu in a <code>while True</code> loop, using the roll number as the <b>key</b> and name as value: Add (<code>d[roll]=name</code>), Search (<code>if roll in d</code>), Update, Delete (<code>del</code>), Display (<code>.items()</code>). It is CRUD (Create, Read, Update, Delete): exactly what your CampusConnect database does, with MySQL instead of a dict.</li>
+</ul>
+<div class="box viva"><b>Viva</b>"Why are dictionary look-ups fast?" → <i>Keys are hashed: the hash gives the slot directly, so the average cost is O(1), not a scan.</i> · "Can a list be a dict key?" → <i>No. Keys must be hashable (immutable), so a tuple can, a list cannot.</i></div>
+
+<!-- ================= UNIT 7 ================= -->
+<h2 class="sec" id="u7"><span class="num">7</span>Functions, lambda, map/filter/reduce, generators, decorators</h2>
+<p class="lead">Assignments 81–100 · the most advanced block. Everything here is about treating <b>functions as values</b>.</p>
+
+<h3>A81–A82, A85 · Functions</h3>
+<p><code>def name(parameters):</code> bundles code to reuse. <b>Parameters</b> are the names in the definition, <b>arguments</b> are the values you pass. <code>return</code> sends a value back and ends the function; without it you get <code>None</code>. A85 <code>maximum(a, b, c)</code> just returns <code>max(a, b, c)</code>.</p>
+
+<h3>A83 · Recursion <span class="tag hard">HARD, watch the stack</span></h3>
+<p>A function that <b>calls itself</b> on a smaller problem. It needs a <b>base case</b> (when to stop) and a <b>recursive case</b> (how to shrink). Each call waits on the <b>call stack</b> until the one it called returns.</p>
+<div id="d-rec"></div>
+<div class="box gotcha"><b>No base case = crash</b>Python stops at about 1000 nested calls with <code>RecursionError</code>. Recursion is elegant but uses memory per call; a loop (A30) is more efficient for factorial.</div>
+
+<h3>A84 · Default, keyword, <code>*args</code>, <code>**kwargs</code> <span class="tag hard">HARD</span></h3>
+<pre><code>def show_details(name, age=18, *args, **kwargs): ...
+show_details("Aman", 20, "CSE", "IIIT Bhopal", city="Bhopal", year=2)</code></pre>
+<ul>
+<li><b>Default</b>: <code>age=18</code> is used when you don't pass it.</li>
+<li><b>Keyword argument</b>: pass by name, <code>show_details(name="Riya", city="Indore")</code>; order no longer matters.</li>
+<li><code>*args</code> collects <b>extra positional</b> arguments into a <b>tuple</b>. <code>**kwargs</code> collects <b>extra keyword</b> arguments into a <b>dict</b>.</li>
+<li>Order in the definition: normal → default → <code>*args</code> → <code>**kwargs</code>.</li>
+</ul>
+<div id="d-args"></div>
+
+<h3>A86–A88 · <code>lambda</code></h3>
+<p>A <b>tiny anonymous function</b> in one line: <code>lambda a, b: a + b</code> is the same as <code>def f(a, b): return a + b</code> (but nameless, one expression only, no statements). Used mostly as a throw-away argument. A86 stores lambdas in variables for + − × ÷. A87 sorts by marks: <code>students.sort(key=lambda item: item[1])</code> (the <code>key</code> tells sort <b>what to compare</b>: the second element of each tuple).</p>
+
+<h3>A88–A94 · <code>map</code>, <code>filter</code>, <code>reduce</code> <span class="tag hard">HARD</span></h3>
+<table><tr><th>Tool</th><th>Job</th><th>Result size</th><th>Your assignments</th></tr>
+<tr><td><code>map(f, items)</code></td><td><b>transform</b> every item</td><td>same count</td><td>A89 squares, A90 °C→°F</td></tr>
+<tr><td><code>filter(f, items)</code></td><td><b>keep</b> the items where f is True</td><td>fewer</td><td>A88 even/odd, A91 primes, A92 non-negative</td></tr>
+<tr><td><code>reduce(f, items)</code></td><td><b>fold</b> everything into one value</td><td>one</td><td>A93 sum, A94 max</td></tr></table>
+<p><code>map</code> and <code>filter</code> return a lazy <b>iterator</b>, so you wrap them in <code>list(...)</code>. <code>reduce</code> lives in <code>functools</code> (<code>from functools import reduce</code>).</p>
+<div id="d-mfr"></div>
+<p>A94 trace (really run): the running winner goes <code>(12,45)→45</code>, <code>(45,7)→45</code>, <code>(45,89)→89</code>, <code>(89,34)→89</code>, so the answer is <b>89</b>.</p>
+<div class="box tip"><b>List comprehension</b> is the Pythonic alternative: <code>[n**2 for n in numbers]</code> ≈ map; <code>[n for n in numbers if n&gt;=0]</code> ≈ filter.</div>
+
+<h3>A95–A97 · Generators <span class="tag hard">HARD</span></h3>
+<p>A normal function runs, returns, and forgets. A <b>generator function</b> uses <code>yield</code>: it <b>hands back one value and pauses</b>, remembering exactly where it was. The next request resumes right after the <code>yield</code>. Values are produced <b>one at a time, on demand</b> (<b>lazy</b>), so nothing big is stored.</p>
+<div id="d-gen"></div>
+<table><tr><th>A97 memory comparison</th><th>1,000 items</th><th>1,000,000 items</th></tr>
+<tr><td>list <code>[n for n in range(...)]</code></td><td>~8.8 KB</td><td>~8.4 MB</td></tr>
+<tr><td>generator <code>(n for n in range(...))</code></td><td>200 bytes</td><td>200 bytes</td></tr></table>
+<p>(Measured with <code>sys.getsizeof</code> on Python 3.14; exact bytes differ by version, the pattern doesn't.) The generator stays the same size because it holds only its <b>recipe</b>, not the numbers. Catch: a generator is <b>one-use</b>: after it is exhausted, <code>list(g)</code> gives <code>[]</code>.</p>
+
+<h3>A98–A99 · Decorators <span class="tag hard">HARD, the final boss</span></h3>
+<p>A <b>decorator</b> is a function that <b>takes a function and returns a new, wrapped function</b>, adding behaviour before/after without editing the original. Three ideas stack up:</p>
+<ol><li>Functions are values: you can pass them around.</li>
+<li>A <b>closure</b>: the inner <code>wrapper</code> remembers the outer variable <code>func</code> even after the outer function ended.</li>
+<li><code>@decorator</code> above a function is just <code>f = decorator(f)</code>.</li></ol>
+<div id="d-dec"></div>
+<ul>
+<li><b>A98</b> measures time with <code>perf_counter()</code> before and after calling <code>func(*args, **kwargs)</code>. <code>*args, **kwargs</code> let the wrapper accept <b>any</b> arguments and pass them on.</li>
+<li><b>A99</b> access control: the wrapper checks <code>username == "admin"</code>; otherwise prints "Access denied" and <b>never calls</b> the real function. Output (really run): <code>Welcome admin - dashboard opened</code> then <code>Access denied</code>. This is the same idea as CampusConnect's <code>get_current_user</code> dependency that blocks anonymous requests.</li>
+<li><b>@wraps(func)</b> (A98) copies the original function's name and docstring onto the wrapper. Without it the decorated function reports its name as <code>wrapper</code> (A99 and A100 skip it).</li>
+</ul>
+
+<h3>A100 · Everything together</h3>
+<p>The performance report uses <b>every</b> feature of unit 7. Real output for Aman, Riya, Karan:</p>
+<table><tr><th>Feature</th><th>Where in A100</th></tr>
+<tr><td>functions</td><td><code>grade(mark)</code> returns "A".."D"</td></tr>
+<tr><td>lambda + reduce</td><td><code>reduce(lambda a, b: a + b, marks) / len(marks)</code> is the average</td></tr>
+<tr><td>lambda + map</td><td><code>map(lambda mark: min(mark + 2, 100), marks)</code> adds 2 grace marks, capped at 100</td></tr>
+<tr><td>filter</td><td><code>passing_marks</code> keeps marks ≥ 40</td></tr>
+<tr><td>generator</td><td><code>mark_generator</code> yields marks one by one</td></tr>
+<tr><td>decorator</td><td><code>@report_decorator</code> times the report and prints "Report generated in … seconds"</td></tr></table>
+<div class="out">Student: Aman    Marks [85, 90, 78]  → adjusted [87, 92, 80]  → passing [87, 92, 80]  Average 84.33  Grade B
+Student: Riya    Marks [95, 92, 96]  → adjusted [97, 94, 98]  → passing [97, 94, 98]  Average 94.33  Grade A
+Student: Karan   Marks [35, 48, 55]  → adjusted [37, 50, 57]  → passing [50, 57]      Average 46.0   Grade D</div>
+<p>Note Karan: after the +2 grace, 37 is still below 40, so only two marks pass; the grade uses the <b>original</b> average (46.0 → "D").</p>
+
+<!-- ================= VIVA ================= -->
+<h2 class="sec" id="qa"><span class="num">Q</span>Viva questions with answers</h2>
+<p class="lead">Click a question to reveal the answer. Say it in your own words first, then check.</p>
+<h3>Basics &amp; operators</h3>
+<details><summary>What is the difference between <code>/</code>, <code>//</code> and <code>%</code>?</summary><p><code>/</code> true division (always float), <code>//</code> floor division (rounds down), <code>%</code> remainder. 7/2 = 3.5, 7//2 = 3, 7%2 = 1.</p></details>
+<details><summary>Why do we write <code>int(input())</code>?</summary><p><code>input()</code> returns a string. <code>int()</code> converts it to a number so we can do maths.</p></details>
+<details><summary><code>is</code> vs <code>==</code>?</summary><p><code>==</code> compares values; <code>is</code> compares identity (same object, <code>id()</code>). Short strings/small ints are reused, which can make <code>is</code> look like it works.</p></details>
+<details><summary>What does <code>2 ** 3 ** 2</code> give and why?</summary><p>512. <code>**</code> is right-associative: 3**2 = 9 first, then 2**9.</p></details>
+<details><summary>What is short-circuit evaluation?</summary><p><code>and</code> stops when it sees False; <code>or</code> stops when it sees True; the rest is not evaluated (so <code>y != 0 and x/y</code> is safe).</p></details>
+<details><summary>How do you swap two variables without a third?</summary><p><code>a, b = b, a</code>: the right side is packed into a tuple first, then unpacked.</p></details>
+<h3>Control flow &amp; loops</h3>
+<details><summary>Difference between <code>break</code>, <code>continue</code> and <code>pass</code>?</summary><p>break exits the loop; continue skips to the next iteration; pass does nothing (placeholder).</p></details>
+<details><summary>Why does <code>range(1, n)</code> not include n?</summary><p>The stop value is exclusive. Use <code>range(1, n+1)</code> to include n.</p></details>
+<details><summary>How do you reverse a number without converting to a string?</summary><p>Repeat: digit = n % 10; rev = rev*10 + digit; n //= 10.</p></details>
+<details><summary>How can the prime check be made faster?</summary><p>Test divisors only up to √n and stop at the first divisor (<code>break</code>).</p></details>
+<details><summary>When would you use while instead of for?</summary><p>When you don't know in advance how many times to repeat (menus, "until valid input").</p></details>
+<h3>OOP</h3>
+<details><summary>What are the four pillars of OOP? Show them in your A60.</summary><p>Encapsulation (<code>__name</code>), Abstraction (<code>Person(ABC)</code>), Inheritance (<code>Student(Person)</code>), Polymorphism (same <code>show()</code> on different subclasses; the record has one subclass, so mention you can add <code>Teacher</code>).</p></details>
+<details><summary>Class vs object? Instance vs class variable?</summary><p>Class = blueprint, object = built from it. Instance variable: per object (<code>self.x</code>). Class variable: shared by all (declared in the class body).</p></details>
+<details><summary>Types of inheritance in Python?</summary><p>Single, multilevel, multiple, hierarchical, hybrid. Python supports multiple inheritance directly.</p></details>
+<details><summary>What is MRO? How does Python solve the diamond problem?</summary><p>MRO = the order in which Python searches base classes for a method. It uses C3 linearisation: children before parents, left-to-right order kept, each class once. For D(B, C): D → B → C → A → object. See <code>D.__mro__</code>.</p></details>
+<details><summary>Overriding vs overloading. Does Python support overloading?</summary><p>Overriding: child redefines a parent's method. Overloading (same name, different parameters) is not supported: the last definition wins. We imitate it with default arguments or *args.</p></details>
+<details><summary><code>@classmethod</code> vs <code>@staticmethod</code> vs instance method?</summary><p>Instance method gets <code>self</code>; classmethod gets <code>cls</code> and can touch class data; staticmethod gets nothing (a plain function inside the class).</p></details>
+<details><summary>Is a double-underscore attribute really private?</summary><p>No: name mangling renames it to <code>_Class__name</code>. It prevents accidents, not determined access.</p></details>
+<details><summary>Abstract class: can you create an object of it?</summary><p>No. It has abstract methods; instantiating raises TypeError. Subclasses must implement them.</p></details>
+<details><summary>Composition vs aggregation?</summary><p>Both "has-a". Composition: the part cannot exist without the whole (owned). Aggregation: the part exists independently (shared).</p></details>
+<details><summary>What are magic/dunder methods? Give examples.</summary><p>Methods with double underscores that Python calls for you: <code>__init__</code>, <code>__str__</code>, <code>__add__</code>, <code>__len__</code>, <code>__eq__</code>.</p></details>
+<h3>Data structures</h3>
+<details><summary>List vs tuple vs set vs dict?</summary><p>See the table in unit 6: mutability, order, duplicates, access method.</p></details>
+<details><summary>Why is a set look-up faster than a list?</summary><p>Hash table: average O(1) versus scanning O(n).</p></details>
+<details><summary><code>remove()</code> vs <code>pop()</code> vs <code>del</code> on a list?</summary><p><code>remove(x)</code> removes the first item equal to x; <code>pop(i)</code> removes and returns the item at index i (last by default); <code>del L[i]</code> removes by index without returning.</p></details>
+<details><summary>What does <code>dict.get(k, 0)</code> do?</summary><p>Returns the value for k, or 0 if k is missing, instead of raising KeyError.</p></details>
+<details><summary>Shallow copy problem?</summary><p><code>b = a</code> makes two names for one list. Use <code>a.copy()</code> (or <code>copy.deepcopy</code> for nested data).</p></details>
+<details><summary>How do you remove duplicates and keep the order?</summary><p>A66's loop with <code>not in unique</code>, or <code>list(dict.fromkeys(L))</code>. <code>list(set(L))</code> loses the order.</p></details>
+<h3>Functions &amp; functional tools</h3>
+<details><summary>*args and **kwargs?</summary><p>*args gathers extra positional arguments into a tuple; **kwargs gathers extra keyword arguments into a dict.</p></details>
+<details><summary>What is recursion? What is a base case?</summary><p>A function calling itself on a smaller input. The base case is the condition that stops it (<code>n &lt;= 1</code> returns 1); without it you get RecursionError.</p></details>
+<details><summary>lambda vs def?</summary><p>lambda is an anonymous single-expression function; def can have many statements and a name.</p></details>
+<details><summary>map vs filter vs reduce?</summary><p>map transforms each item, filter keeps some items, reduce folds all items into one value.</p></details>
+<details><summary>Generator vs list? What does yield do?</summary><p>yield returns a value and pauses the function, resuming on the next request. A generator is lazy and tiny in memory; a list stores everything. A generator can be used once.</p></details>
+<details><summary>What is a decorator? What is a closure?</summary><p>A decorator wraps a function to add behaviour (<code>f = decorator(f)</code>). A closure is an inner function that remembers variables of the outer function. The wrapper relies on this to remember <code>func</code>.</p></details>
+<details><summary>Why use <code>functools.wraps</code>?</summary><p>So the wrapped function keeps its original <code>__name__</code> and docstring (useful for debugging and tools).</p></details>
+
+<h2 class="sec" id="cheat"><span class="num">★</span>One-page cheat sheet</h2>
+<div class="grid2">
+<div class="card"><h4>Types &amp; operators</h4><p><code>int float bool str</code> · <code>/</code> float · <code>//</code> floor · <code>%</code> remainder · <code>**</code> power (right-to-left) · <code>==</code> value · <code>is</code> identity · <code>and or not</code> short-circuit.</p></div>
+<div class="card"><h4>Loops</h4><p><code>range(start, stop, step)</code> stop excluded · break exit · continue skip · pass nothing · <code>% 10</code> last digit, <code>// 10</code> drop it.</p></div>
+<div class="card"><h4>OOP</h4><p>self · __init__ · class var vs instance var · classmethod(cls) · staticmethod · inheritance (5 kinds) · MRO (C3) · override ✓ overload ✗ · _prot, __priv→_Cls__priv · ABC · dunder · composition (owns) vs aggregation (uses).</p></div>
+<div class="card"><h4>Containers</h4><p>list mutable ordered · tuple immutable · set unique unordered, | &amp; - ^ · dict key→value, <code>get</code>, <code>items</code> · hashable keys only.</p></div>
+<div class="card"><h4>Functions</h4><p>def/return · recursion = base + recursive case · *args tuple, **kwargs dict · lambda · map transform · filter keep · reduce fold · yield pauses · decorator = f → wrapper(f), closure, @wraps.</p></div>
+<div class="card"><h4>Complexities</h4><p>list append O(1), insert/remove/search O(n) · sort O(n log n) · set/dict look-up O(1) average · recursion uses stack.</p></div>
+</div>
+<p style="margin-top:30px" class="legend">Notes prepared from the lab record and verified by running the programs. Prepared 2026. Keep studying the code itself: type each program yourself once.</p>
+</main></div>
+
+<script>/* Tiny helpers shared by both study guides. No external libraries. */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+/* Step-by-step animated demo.
+   cfg = { title, hint, steps:[{note, ...data}], render(step, index, stageElement, allSteps) } */
+function demo(id, cfg) {
+  const root = document.getElementById(id);
+  if (!root) return;
+  root.classList.add('demo');
+  root.innerHTML = `<div class="demo-head">${cfg.title}<span>${cfg.hint || 'press Next, or Play'}</span></div>
+    <div class="stage"></div><div class="note"></div>
+    <div class="ctrl"><button data-a="reset" title="Start again">⟲ Restart</button><button data-a="prev">◀ Back</button>
+    <button data-a="play" class="primary">▶ Play</button><button data-a="next">Next ▶</button><span class="cnt"></span></div>`;
+  const stage = $('.stage', root), note = $('.note', root), cnt = $('.cnt', root);
+  const prev = $('[data-a=prev]', root), next = $('[data-a=next]', root), play = $('[data-a=play]', root);
+  let i = 0, timer = null;
+  function show() {
+    const s = cfg.steps[i];
+    cfg.render(s, i, stage, cfg.steps);
+    note.innerHTML = s.note;
+    cnt.textContent = `step ${i + 1} of ${cfg.steps.length}`;
+    prev.disabled = i === 0; next.disabled = i === cfg.steps.length - 1;
+  }
+  function stop() { clearInterval(timer); timer = null; play.textContent = '▶ Play'; }
+  root.addEventListener('click', e => {
+    const a = e.target.closest('button')?.dataset.a; if (!a) return;
+    if (a === 'next') { stop(); if (i < cfg.steps.length - 1) { i++; show(); } }
+    if (a === 'prev') { stop(); if (i > 0) { i--; show(); } }
+    if (a === 'reset') { stop(); i = 0; show(); }
+    if (a === 'play') {
+      if (timer) return stop();
+      if (i === cfg.steps.length - 1) i = 0, show();
+      play.textContent = '⏸ Pause';
+      timer = setInterval(() => { if (i < cfg.steps.length - 1) { i++; show(); } else stop(); }, cfg.speed || 1900);
+    }
+  });
+  show();
+}
+
+/* Variable box: v('a', 6, 'hot') */
+const v = (name, val, cls = '') => `<span class="var"><span class="nm">${name}</span><span class="bx ${cls}">${esc(val)}</span></span>`;
+const cell = (val, cls = '', sub = '') => `<span class="cell ${cls}">${esc(val)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+
+/* Highlight the section you are reading in the sidebar. */
+function tocSpy() {
+  const links = $$('nav.toc a[href^="#"]');
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { links.forEach(l => l.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); }
+  }), { rootMargin: '-10% 0px -80% 0px' });
+  map.forEach((_, id) => { const el = document.getElementById(id); if (el) obs.observe(el); });
+}
+document.addEventListener('DOMContentLoaded', tocSpy);
+</script>
+<script>/* ---------- Interactive / animated demos for the lab notes ---------- */
+
+/* 1. swap with tuple unpacking */
+demo('d-swap', {
+  title: 'A9 · a, b = b, a  (swap without a temp)', hint: 'watch the hidden tuple',
+  steps: [
+    {a: 6, b: 7, tup: null, ha: '', hb: '', note: 'Start: <code>a = 6</code>, <code>b = 7</code>. We run <code>a, b = b, a</code>.'},
+    {a: 6, b: 7, tup: [7, 6], ha: '', hb: '', note: '<b>Step 1:</b> Python evaluates the whole <b>right side first</b> and packs it into a tuple <code>(b, a) = (7, 6)</code>. The old values are now safe inside the tuple.'},
+    {a: 7, b: 7, tup: [7, 6], ha: 'hot', hb: '', note: '<b>Step 2:</b> unpack left to right. <code>a</code> gets the first item, 7. (<code>b</code> is still 7 for a moment, but nothing is lost: the tuple remembers 6.)'},
+    {a: 7, b: 6, tup: [7, 6], ha: '', hb: 'hot', note: '<b>Step 3:</b> <code>b</code> gets the second item, 6. Done: <code>a = 7</code>, <code>b = 6</code>. The tuple was the hidden temporary variable.'}],
+  render: (s, i, el) => {
+    el.innerHTML = `<div class="row">${v('a', s.a, s.ha)}${v('b', s.b, s.hb)}</div>` +
+      (s.tup ? `<div class="fadein" style="margin-top:10px"><span class="legend">hidden tuple in memory:</span> <div class="cellrow" style="display:inline-flex">${cell(s.tup[0], 'blue', 'index 0')}${cell(s.tup[1], 'blue', 'index 1')}</div></div>` : '');
+  }
+});
+
+/* 2. is vs == */
+demo('d-is', {
+  title: 'A14 · names are arrows to objects', hint: 'is = same object? &nbsp; == = same value?',
+  steps: [
+    {names: {a: 1, b: 1}, objs: {1: '[1, 2]'}, q: '', note: '<code>a = [1, 2]</code> then <code>b = a</code>. Both names are arrows to the <b>same object</b> (#1). No copy is made.'},
+    {names: {a: 1, b: 1}, objs: {1: '[1, 2]'}, q: 'a is b → <b>True</b> &nbsp;·&nbsp; a == b → <b>True</b>', note: 'Same object, so <code>is</code> is True (and the values are obviously equal).'},
+    {names: {a: 1, b: 1, c: 2}, objs: {1: '[1, 2]', 2: '[1, 2]'}, q: 'a is c → <b>False</b> &nbsp;·&nbsp; a == c → <b>True</b>', note: '<code>c = [1, 2]</code> builds a <b>brand-new</b> object (#2) with the same contents. Equal values, but not the same object.'},
+    {names: {a: 1, b: 1, c: 2}, objs: {1: '[1, 2, 3]', 2: '[1, 2]'}, q: 'after <code>a.append(3)</code>: b shows [1, 2, 3] too; c still [1, 2]', note: 'Mutating object #1 through <code>a</code> changes what <code>b</code> sees (same object!). <code>c</code> is unaffected. This is why <code>b = a</code> is not a copy.'}],
+  render: (s, i, el) => {
+    const names = Object.entries(s.names).map(([n, o]) => `<div style="margin:6px 0"><span class="cell blue">${n}</span> <span class="arrow">→</span> <span class="legend">object #${o}</span></div>`).join('');
+    const objs = Object.entries(s.objs).map(([id, val]) => `<div class="cell ${s.names.a == id || s.names.b == id ? 'hot' : ''}" style="margin:6px 0;text-align:left"><small>object #${id}</small>${val}</div>`).join('');
+    el.innerHTML = `<div class="grid2"><div>${names}</div><div>${objs}</div></div>${s.q ? `<div class="fadein" style="margin-top:8px;font-family:ui-monospace,monospace">${s.q}</div>` : ''}`;
+  }
+});
+
+/* 3. operator precedence */
+demo('d-prec', {
+  title: 'A18 · which operator goes first?', hint: 'highlighted part is evaluated next',
+  steps: [
+    {p: ['', '2 + 3 * 4', ''], note: 'Expression <code>2 + 3 * 4</code>. Two operators: <code>+</code> and <code>*</code>. Which first?'},
+    {p: ['2 + ', '3 * 4', ''], note: '<code>*</code> has higher precedence than <code>+</code>, so <b>3 * 4</b> is done first.'},
+    {p: ['2 + ', '12', ''], note: 'Now it is <code>2 + 12</code>.'},
+    {p: ['', '14', ''], note: 'Result <b>14</b>. (With brackets <code>(2 + 3) * 4</code> it would be 20.)'},
+    {p: ['', '2 ** 3 ** 2', ''], note: 'A trick one: <code>2 ** 3 ** 2</code>. Same operator twice. Which <code>**</code> first?'},
+    {p: ['2 ** ', '3 ** 2', ''], note: '<code>**</code> is <b>right-to-left</b> (right-associative): the right <code>3 ** 2</code> goes first.'},
+    {p: ['2 ** ', '9', ''], note: 'Now <code>2 ** 9</code>.'},
+    {p: ['', '512', ''], note: 'Result <b>512</b>, not 64. (Left-to-right would have given (2**3)**2 = 64.)'}],
+  render: (s, i, el) => { el.innerHTML = `<div style="font:700 28px ui-monospace,monospace">${esc(s.p[0])}<span class="hl">${esc(s.p[1])}</span>${esc(s.p[2])}</div>`; }
+});
+
+/* 4. leap year (interactive) */
+(function () {
+  const el = document.getElementById('d-leap'); if (!el) return;
+  el.classList.add('demo');
+  el.innerHTML = `<div class="demo-head">A24 · leap year checker<span>type any year</span></div><div class="stage"><label>Year: <input type="number" id="leap-y" value="1900" style="width:110px"></label>
+  <div id="leap-out" style="margin-top:12px"></div></div>`;
+  const out = $('#leap-out', el), inp = $('#leap-y', el);
+  function go() {
+    const y = parseInt(inp.value, 10); if (isNaN(y)) { out.innerHTML = ''; return; }
+    const tests = [['year % 400 == 0', y % 400 === 0, 'Leap year'], ['year % 100 == 0', y % 100 === 0, 'Not a leap year'], ['year % 4 == 0', y % 4 === 0, 'Leap year']];
+    let html = '', done = false, verdict = 'Not a leap year';
+    tests.forEach(([t, r, res]) => {
+      if (done) { html += `<div class="legend">⋯ <code>${t}</code> (not checked: an earlier test already decided)</div>`; return; }
+      html += `<div class="fadein">${r ? '✅' : '❌'} <code>${t}</code> → ${r}</div>`;
+      if (r) { done = true; verdict = res; }
+    });
+    out.innerHTML = html + `<div class="box ${verdict.startsWith('Leap') ? 'good' : 'gotcha'}" style="margin-top:10px"><b>Result</b>${y}: ${verdict}</div>`;
+  }
+  inp.addEventListener('input', go); go();
+})();
+
+/* 5. prime (interactive) */
+(function () {
+  const el = document.getElementById('d-prime'); if (!el) return;
+  el.classList.add('demo');
+  el.innerHTML = `<div class="demo-head">A32/A91 · how many divisions does the prime test do?<span>try 29, 91, 97, 100, 7919</span></div><div class="stage"><label>Number: <input type="number" id="pr-n" value="91" min="0" style="width:110px"></label>
+  <div id="pr-out"></div></div>`;
+  const out = $('#pr-out', el), inp = $('#pr-n', el);
+  function chips(list, hit) { return list.slice(0, 60).map(i => `<span class="chip ${i === hit ? 'new' : ''}">${i}</span>`).join('') + (list.length > 60 ? `<span class="legend"> … +${list.length - 60} more</span>` : ''); }
+  function go() {
+    const n = parseInt(inp.value, 10); if (isNaN(n)) return;
+    if (n < 2) { out.innerHTML = `<p class="fadein">${n} is not prime (primes start at 2).</p>`; return; }
+    let hit = 0, naive = [];
+    for (let i = 2; i < n; i++) { naive.push(i); if (n % i === 0) { hit = i; break; } }
+    let hit2 = 0, fast = []; const lim = Math.floor(Math.sqrt(n));
+    for (let i = 2; i <= lim; i++) { fast.push(i); if (n % i === 0) { hit2 = i; break; } }
+    out.innerHTML = `<p style="margin-top:10px"><b>${n} is ${hit ? 'NOT prime' : 'prime'}</b>${hit ? ` (first divisor found: <b>${hit}</b>, since ${n} = ${hit} × ${n / hit})` : ''}.</p>
+    <p><b>Your A32 way</b> (try 2 … n−1, <code>break</code> at the first divisor): <b>${naive.length}</b> division${naive.length === 1 ? '' : 's'}</p><div>${chips(naive, hit)}</div>
+    <p><b>Faster way</b> (try 2 … √n = ${lim}): <b>${fast.length}</b> division${fast.length === 1 ? '' : 's'}</p><div>${chips(fast, hit2)}</div>`;
+  }
+  inp.addEventListener('input', go); go();
+})();
+
+/* 6. reverse a number */
+(function () {
+  const rows = [{num: 1234, digit: '', rev: 0}]; let num = 1234, rev = 0;
+  while (num > 0) { const d = num % 10; rev = rev * 10 + d; num = Math.floor(num / 10); rows.push({num, digit: d, rev}); }
+  const steps = rows.map((r, k) => ({k, note: k === 0 ? 'Start: <code>num = 1234</code>, <code>rev = 0</code>.' :
+    k < rows.length ? `Round ${k}: <code>digit = num % 10</code> picks the last digit <b>${r.digit}</b>; <code>rev = rev*10 + digit</code> → <b>${r.rev}</b>; <code>num = num // 10</code> drops that digit → <b>${r.num}</b>.` : ''}));
+  steps[steps.length - 1].note += ' <b>num is 0, the loop ends.</b> <code>rev = 4321</code> ✓';
+  demo('d-rev', {
+    title: 'A34 · reverse 1234 with % and //', steps,
+    render: (s, i, el) => {
+      el.innerHTML = '<table class="tbl"><tr><th>round</th><th>digit = num % 10</th><th>rev = rev*10 + digit</th><th>num = num // 10</th></tr>' +
+        rows.slice(0, s.k + 1).map((r, k) => `<tr class="${k === s.k ? 'now' : ''}"><td>${k === 0 ? 'start' : k}</td><td>${r.digit}</td><td>${r.rev}</td><td>${r.num}</td></tr>`).join('') + '</table>';
+    }
+  });
+})();
+
+/* 7. star patterns (interactive) */
+(function () {
+  const el = document.getElementById('d-pat'); if (!el) return;
+  el.innerHTML = `<div class="row"><label>Rows n = <b id="pat-n">5</b> <input type="range" id="pat-r" min="1" max="8" value="5"></label></div>
+  <div class="grid2" style="margin-top:8px"><div><b>Triangle left</b><pre id="pat-1"></pre></div><div><b>Triangle right</b><pre id="pat-2"></pre></div><div><b>"Combined" (pyramid)</b><pre id="pat-3"></pre></div></div>`;
+  const r = $('#pat-r', el);
+  function go() {
+    const n = +r.value; $('#pat-n', el).textContent = n;
+    let a = '', b = '', c = '';
+    for (let i = 1; i <= n; i++) a += '* '.repeat(i) + '\n';
+    for (let i = n; i >= 1; i--) b += '* '.repeat(i) + '\n';
+    for (let i = 1; i <= n; i++) c += ' '.repeat(n - i) + '*'.repeat(2 * i - 1) + '\n';
+    $('#pat-1', el).textContent = a; $('#pat-2', el).textContent = b; $('#pat-3', el).textContent = c;
+  }
+  r.addEventListener('input', go); go();
+})();
+
+/* 8. break / continue / pass */
+demo('d-bcp', {
+  title: 'A39 · the same loop, three different keywords', hint: 'loop runs i = 1 … 6',
+  steps: [1, 2, 3, 4, 5, 6].map(i => ({i, note: i < 5 ? `<code>i = ${i}</code>: not 5, so all three versions simply print ${i}.` : i === 5 ? '<code>i = 5</code>: the special case. <b>break</b> prints a message and <b>leaves the loop</b>. <b>continue</b> prints a message and <b>jumps to the next round</b> (5 is not printed). <b>pass</b> does nothing, so 5 prints normally.' : '<code>i = 6</code>: <b>break</b> already ended the loop (nothing more). <b>continue</b> carried on and prints 6. <b>pass</b> prints 6.'})),
+  render: (s, i, el) => {
+    const col = (name, f) => { let out = []; for (let k = 1; k <= s.i; k++) { const r = f(k); if (r === null) break; out.push(...r); } return `<div class="stagebox"><h5>${name}</h5>${out.map(x => `<span class="chip ${/only|skips/.test(x) ? 'new' : ''}">${x}</span>`).join('')}</div>`; };
+    el.innerHTML = `<div class="pipe">${col('break', k => k === 5 ? ['only till 5', 'STOP'] : [k])}${col('continue', k => k === 5 ? ['skips 5'] : [k])}${col('pass', k => [k])}</div>`;
+  }
+});
+
+/* 9. MRO diamond */
+demo('d-mro', {
+  title: 'A50 · how Python finds obj.showA() in D(B, C)', hint: 'the MRO list is the search order',
+  steps: [
+    {hot: [], dead: [], pos: -1, note: 'Classes: <code>B(A)</code>, <code>C(A)</code>, <code>D(B, C)</code>. We call <code>D().showA()</code>. The method only exists in A. Python builds the MRO <b>D, B, C, A, object</b> and walks it.'},
+    {hot: ['D'], dead: [], pos: 0, note: 'Look in <b>D</b>: no <code>showA</code> here.'},
+    {hot: ['B'], dead: ['D'], pos: 1, note: 'Next in the MRO is <b>B</b> (the first parent you wrote). Not there either.'},
+    {hot: ['C'], dead: ['D', 'B'], pos: 2, note: 'Then <b>C</b> (the second parent). Still no.'},
+    {hot: ['A'], dead: ['D', 'B', 'C'], pos: 3, note: '<b>A</b> has <code>showA</code>: found, run it. Note A is visited <b>once</b>, and only after <b>both</b> B and C. That consistent order is what C3 guarantees, and it is how the diamond problem is solved.'}],
+  render: (s, i, el) => {
+    const c = n => cell(n, s.hot.includes(n) ? 'hot' : s.dead.includes(n) ? 'red' : '', n === 'A' ? 'has showA' : '');
+    const mro = ['D', 'B', 'C', 'A', 'object'].map((n, k) => `<span class="chip ${k === s.pos ? 'keep' : ''}">${n}</span>`).join('<span class="arrow">→</span>');
+    el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div>${c('A')}</div><div class="legend">▲ &nbsp; &nbsp; &nbsp; ▲</div><div class="row" style="gap:50px">${c('B')}${c('C')}</div><div class="legend">▲ &nbsp; &nbsp; &nbsp; ▲</div><div>${c('D')}</div></div>
+    <div style="margin-top:12px"><span class="legend">MRO:</span> ${mro}</div>`;
+  }
+});
+
+/* 10. list operations */
+demo('d-list', {
+  title: 'A61 · list operations', hint: 'numbers = [10, 20, 30]',
+  steps: [
+    {L: [10, 20, 30], mark: -1, kind: '', note: 'Start: <code>numbers = [10, 20, 30]</code>. Positions (indexes) start at 0.'},
+    {L: [10, 20, 30, 40], mark: 3, kind: 'hot', note: '<code>append(40)</code> adds to the <b>end</b>.'},
+    {L: [10, 15, 20, 30, 40], mark: 1, kind: 'hot', note: '<code>insert(1, 15)</code> puts 15 at index 1 and <b>shifts the rest right</b>.'},
+    {L: [10, 15, 20, 40], mark: -1, kind: '', gone: 30, note: '<code>remove(30)</code> deletes the <b>first item whose value is 30</b> (not index 30!). Items after it shift left.'},
+    {L: [10, 15, 20], mark: -1, kind: '', gone: 40, note: '<code>pop()</code> removes the <b>last</b> item (and would return it: 40). Final list: <code>[10, 15, 20]</code>.'}],
+  render: (s, i, el) => {
+    el.innerHTML = `<div class="cellrow">${s.L.map((x, k) => cell(x, k === s.mark ? 'hot' : '', 'index ' + k)).join('')}${s.gone ? cell(s.gone, 'red', 'removed') : ''}</div>`;
+  }
+});
+
+/* 11. slicing (interactive) */
+(function () {
+  const el = document.getElementById('d-slice'); if (!el) return;
+  el.classList.add('demo');
+  el.innerHTML = `<div class="demo-head">A68 · tuple slicing t[start:stop]<span>stop is NOT included; try negatives</span></div><div class="stage">
+  <div id="sl-cells" class="cellrow"></div><div class="row" style="margin-top:12px"><code>t[</code><input type="number" id="sl-a" value="1" style="width:70px"><code>:</code><input type="number" id="sl-b" value="4" style="width:70px"><code>]</code> <span id="sl-res" style="font:700 16px ui-monospace,monospace"></span></div></div>`;
+  const t = [10, 20, 30, 40, 50];
+  function norm(x, n) { if (x < 0) x += n; return Math.max(0, Math.min(n, x)); }
+  function go() {
+    const a = norm(+$('#sl-a', el).value, t.length), b = norm(+$('#sl-b', el).value, t.length);
+    $('#sl-cells', el).innerHTML = t.map((x, k) => cell(x, k >= a && k < b ? 'hot' : 'dim', `[${k}] / [${k - t.length}]`)).join('');
+    $('#sl-res', el).textContent = '→ (' + t.slice(a, Math.max(a, b)).join(', ') + (t.slice(a, b).length === 1 ? ',' : '') + ')';
+  }
+  $$('input', el).forEach(i => i.addEventListener('input', go)); go();
+})();
+
+/* 12. set operations (interactive Venn) */
+(function () {
+  const el = document.getElementById('d-venn'); if (!el) return;
+  el.classList.add('demo');
+  const A = [1, 2, 3, 4], B = [3, 4, 5, 6];
+  const ops = {'Union  set1 | set2': (x, a, b) => a || b, 'Intersection  set1 & set2': (x, a, b) => a && b, 'Difference  set1 - set2': (x, a, b) => a && !b, 'Symmetric difference  set1 ^ set2': (x, a, b) => a !== b};
+  el.innerHTML = `<div class="demo-head">A72 · set operations<span>click an operation</span></div><div class="stage"><div class="row" id="vn-b"></div>
+  <svg viewBox="0 0 420 200" style="max-width:480px;width:100%"><circle cx="160" cy="100" r="85" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="260" cy="100" r="85" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="95" y="22" font-size="14" fill="currentColor">set1</text><text x="305" y="22" font-size="14" fill="currentColor">set2</text><g id="vn-e"></g></svg><div id="vn-r" style="font:700 17px ui-monospace,monospace"></div></div>`;
+  const pos = {1: [110, 85], 2: [110, 120], 3: [210, 85], 4: [210, 120], 5: [310, 85], 6: [310, 120]};
+  function draw(name) {
+    const f = ops[name], res = [];
+    $('#vn-e', el).innerHTML = [1, 2, 3, 4, 5, 6].map(x => {
+      const a = A.includes(x), b = B.includes(x), on = f(x, a, b); if (on) res.push(x);
+      const [px, py] = pos[x];
+      return `<circle cx="${px}" cy="${py}" r="16" fill="${on ? 'var(--lime)' : 'transparent'}" stroke="currentColor" stroke-width="${on ? 3 : 1}" opacity="${on ? 1 : .45}"/><text x="${px}" y="${py + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${on ? 'var(--lime-ink)' : 'currentColor'}">${x}</text>`;
+    }).join('');
+    $('#vn-r', el).textContent = name.split('  ')[1] + '  →  {' + res.join(', ') + '}';
+    $$('#vn-b button', el).forEach(b => b.classList.toggle('primary', b.textContent === name));
+  }
+  const bar = $('#vn-b', el);
+  Object.keys(ops).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.className = 'btn'; b.onclick = () => draw(n); bar.appendChild(b); });
+  draw(Object.keys(ops)[0]);
+})();
+
+/* 13. frequency dict */
+(function () {
+  const word = 'hello'; const steps = [{k: -1, f: {}, note: 'Start with an empty dictionary <code>frequency = {}</code> and the text "hello".'}];
+  const f = {};
+  [...word].forEach((ch, k) => { const before = f[ch] || 0; f[ch] = before + 1; steps.push({k, ch, before, f: {...f}, note: `<code>${ch}</code>: <code>frequency.get('${ch}', 0)</code> gives <b>${before}</b>${before === 0 ? ' (not there yet, so the default 0)' : ' (already counted)'}, plus 1 → <b>${before + 1}</b>.`}); });
+  demo('d-freq', {
+    title: 'A77 · counting characters with dict.get()', steps,
+    render: (s, i, el) => {
+      el.innerHTML = `<div class="cellrow">${[...word].map((c, k) => cell(c, k === s.k ? 'hot' : k < s.k ? 'dim' : '')).join('')}</div>
+      <div style="margin:12px 0"><code>frequency[char] = frequency.get(char, 0) + 1</code></div>
+      <div class="cellrow">${Object.entries(s.f).map(([c, n]) => cell(n, c === s.ch ? 'mag' : '', "'" + c + "'")).join('') || '<span class="legend">{ } empty</span>'}</div>`;
+    }
+  });
+})();
+
+/* 14. recursion stack */
+(function () {
+  const steps = [], st = [];
+  for (let n = 5; n >= 1; n--) { st.push({n, state: 'wait'}); steps.push({st: st.map(x => ({...x})), note: n === 5 ? '<code>factorial(5)</code> is called. It cannot answer yet: it needs <code>5 × factorial(4)</code>, so it <b>waits</b> on the stack and calls factorial(4).' : n > 1 ? `<code>factorial(${n})</code> is called and also has to wait for <code>factorial(${n - 1})</code>.` : '<code>factorial(1)</code>: <b>base case</b> (<code>n &lt;= 1</code>). No more calls: it can return <b>1</b> straight away.'}); }
+  let val = 1;
+  for (let n = 1; n <= 5; n++) {
+    if (n > 1) val *= n;
+    st[st.length - 1] = {n, state: 'ret', val};
+    steps.push({st: st.map(x => ({...x})), note: n === 1 ? '<code>factorial(1)</code> returns <b>1</b> to its caller.' : `<code>factorial(${n})</code> now knows factorial(${n - 1}), so it returns <code>${n} × ${val / n} = ${val}</code>.`});
+    st.pop();
+  }
+  steps[steps.length - 1].note += ' The stack is empty: answer <b>120</b>.';
+  demo('d-rec', {
+    title: 'A83 · the call stack of factorial(5)', hint: 'frames pile up, then unwind', steps, speed: 1700,
+    render: (s, i, el) => {
+      el.innerHTML = `<div class="stack">${s.st.map((f, k) => `<div class="frame ${f.state === 'ret' ? 'ret' : k === s.st.length - 1 ? 'top' : ''}">factorial(${f.n}) ${f.state === 'ret' ? '→ returns ' + f.val : '… waiting'}</div>`).join('') || '<span class="legend">stack empty</span>'}</div>`;
+    }
+  });
+})();
+
+/* 15. *args / **kwargs */
+demo('d-args', {
+  title: 'A84 · who lands in which parameter?', hint: 'def show_details(name, age=18, *args, **kwargs)',
+  steps: [
+    {call: 'show_details("Aman", 20, "CSE", "IIIT Bhopal", city="Bhopal", year=2)', name: '', age: '', args: '', kw: '', hot: '', note: 'First call: 3 positional values and 2 keyword values.'},
+    {call: '', name: '"Aman"', age: '', args: '', kw: '', hot: 'name', note: 'The 1st positional value fills the 1st parameter: <code>name</code>.'},
+    {call: '', name: '"Aman"', age: '20', args: '', kw: '', hot: 'age', note: 'The 2nd fills <code>age</code> (overriding the default 18).'},
+    {call: '', name: '"Aman"', age: '20', args: '("CSE", "IIIT Bhopal")', kw: '', hot: 'args', note: 'Positional values with no parameter left over are <b>collected into a tuple</b> by <code>*args</code>.'},
+    {call: '', name: '"Aman"', age: '20', args: '("CSE", "IIIT Bhopal")', kw: '{"city": "Bhopal", "year": 2}', hot: 'kw', note: 'Keyword values that match no parameter name are <b>collected into a dict</b> by <code>**kwargs</code>.'},
+    {call: 'show_details(name="Riya", city="Indore")', name: '"Riya"', age: '18 (default)', args: '()', kw: '{"city": "Indore"}', hot: 'age', note: 'Second call: <code>name</code> given by keyword, <code>age</code> not given so the <b>default 18</b> is used, nothing for <code>*args</code> (empty tuple), <code>city</code> goes to <code>**kwargs</code>.'}],
+  render: (s, i, el) => {
+    const slot = (k, label, val) => `<div class="stagebox" style="flex:1;min-width:130px"><h5>${label}</h5><div class="cell ${s.hot === k ? 'hot' : ''}" style="min-height:40px">${esc(val) || '·'}</div></div>`;
+    el.innerHTML = `<div style="font:600 14px ui-monospace,monospace;margin-bottom:10px">${esc(s.call) || '&nbsp;'}</div><div class="pipe">${slot('name', 'name', s.name)}${slot('age', 'age = 18', s.age)}${slot('args', '*args (tuple)', s.args)}${slot('kw', '**kwargs (dict)', s.kw)}</div>`;
+  }
+});
+
+/* 16. map / filter / reduce */
+(function () {
+  const src = [1, 2, 3, 4, 5, 6];
+  demo('d-mfr', {
+    title: 'A88–A94 · a data pipeline: map → filter → reduce', hint: 'numbers = [1..6]',
+    steps: [
+      {mapped: null, kept: null, red: null, note: 'Source list <code>[1, 2, 3, 4, 5, 6]</code>.'},
+      {mapped: src.map(x => x * 2), kept: null, red: null, note: '<b>map</b>(lambda n: n * 2): <b>every</b> item is transformed. Same number of items.'},
+      {mapped: src.map(x => x * 2), kept: src.map(x => x * 2).map(x => ({x, keep: x > 6})), red: null, note: '<b>filter</b>(lambda n: n &gt; 6): keep only the items where the test is True. The rest are dropped.'},
+      {mapped: src.map(x => x * 2), kept: src.map(x => x * 2).map(x => ({x, keep: x > 6})), red: '8 + 10 = 18', note: '<b>reduce</b>(lambda a, b: a + b): fold the survivors into one value. First pair: 8 + 10 = 18.'},
+      {mapped: src.map(x => x * 2), kept: src.map(x => x * 2).map(x => ({x, keep: x > 6})), red: '18 + 12 = <b>30</b>', note: 'Then carry the running total: 18 + 12 = <b>30</b>. Many items in, <b>one</b> value out.'}],
+    render: (s, i, el) => {
+      el.innerHTML = `<div class="pipe">
+      <div class="stagebox"><h5>source</h5>${src.map(x => `<span class="chip">${x}</span>`).join('')}</div><span class="arrow">→</span>
+      <div class="stagebox"><h5>after map</h5>${s.mapped ? s.mapped.map(x => `<span class="chip new">${x}</span>`).join('') : '<span class="legend">…</span>'}</div><span class="arrow">→</span>
+      <div class="stagebox"><h5>after filter</h5>${s.kept ? s.kept.map(o => `<span class="chip ${o.keep ? 'keep' : 'drop'}">${o.x}</span>`).join('') : '<span class="legend">…</span>'}</div><span class="arrow">→</span>
+      <div class="stagebox"><h5>after reduce</h5>${s.red ? `<span class="chip keep" style="font-size:16px">${s.red}</span>` : '<span class="legend">…</span>'}</div></div>`;
+    }
+  });
+})();
+
+/* 17. generator pause / resume */
+(function () {
+  const code = ['def fibonacci(n):', '    a, b = 0, 1', '    for _ in range(n):', '        yield a', '        a, b = b, a + b'];
+  const st = [
+    {line: -1, a: '', b: '', out: [], status: 'not started', note: '<code>g = fibonacci(5)</code>: <b>nothing runs yet</b>. Calling a generator function only creates the generator object.'},
+    {line: 3, a: 0, b: 1, out: [0], status: 'paused at yield', note: '<code>next(g)</code>: the function starts, runs to <code>yield a</code>, hands back <b>0</b> and <b>freezes</b> with a=0, b=1.'},
+    {line: 3, a: 1, b: 1, out: [0, 1], status: 'paused at yield', note: '<code>next(g)</code> again: it resumes <b>right after the yield</b>, runs <code>a, b = b, a + b</code>, loops, hits yield and returns <b>1</b>.'},
+    {line: 3, a: 1, b: 2, out: [0, 1, 1], status: 'paused at yield', note: 'Again: returns <b>1</b>. The values are made one at a time; no list exists.'},
+    {line: 3, a: 2, b: 3, out: [0, 1, 1, 2], status: 'paused at yield', note: 'Again: returns <b>2</b>.'},
+    {line: 3, a: 3, b: 5, out: [0, 1, 1, 2, 3], status: 'paused at yield', note: 'Again: returns <b>3</b>. That was the 5th value: <code>range(5)</code> is used up.'},
+    {line: -1, a: '', b: '', out: [0, 1, 1, 2, 3], status: 'finished', note: 'The next <code>next(g)</code> resumes, the loop ends, the function finishes and Python raises <b>StopIteration</b> (a <code>for</code> loop or <code>list()</code> handles this quietly). A generator can be used <b>once</b>.'}];
+  demo('d-gen', {
+    title: 'A95 · yield pauses a function', hint: 'each Next = one next(g) call', steps: st,
+    render: (s, i, el) => {
+      el.innerHTML = `<div class="grid2"><div><pre><code>${code.map((l, k) => `<span style="${k === s.line ? 'background:var(--lime);color:var(--lime-ink);display:block;margin:0 -16px;padding:0 16px' : 'display:block'}">${esc(l)}</span>`).join('')}</code></pre></div>
+      <div><div class="row">${v('a', s.a, 'hot')}${v('b', s.b)}</div><p>status: <b>${s.status}</b></p><p>values received so far:</p><div>${s.out.map(x => `<span class="chip keep">${x}</span>`).join('') || '<span class="legend">none</span>'}</div></div></div>`;
+    }
+  });
+})();
+
+/* 18. decorator onion */
+demo('d-dec', {
+  title: 'A98 · a decorator wraps a function', hint: '@measure_time  def calculate_sum(): ...',
+  steps: [
+    {act: '', log: [], note: '<code>@measure_time</code> above <code>calculate_sum</code> means <code>calculate_sum = measure_time(calculate_sum)</code>. The name now points to the <b>wrapper</b>, which remembers the original (a closure).'},
+    {act: 'outer', log: [], note: 'You call <code>calculate_sum()</code>. You actually enter the <b>wrapper</b> first.'},
+    {act: 'outer', log: ['start = perf_counter()'], note: 'The wrapper does the <b>extra work before</b>: starts the stopwatch.'},
+    {act: 'inner', log: ['start = perf_counter()', 'calculate_sum runs…'], note: 'Then it calls the <b>original function</b> with <code>func(*args, **kwargs)</code> and keeps its result.'},
+    {act: 'outer', log: ['start = perf_counter()', 'calculate_sum runs…', 'Execution time: 0.0006 seconds'], note: 'Back in the wrapper: <b>extra work after</b>: stops the clock and prints the time.'},
+    {act: '', log: ['start = perf_counter()', 'calculate_sum runs…', 'Execution time: 0.0006 seconds', 'return result → 4999950000'], note: 'The wrapper returns the original result. The caller sees the normal answer plus the extra behaviour, and <code>calculate_sum</code> itself was never edited.'}],
+  render: (s, i, el) => {
+    el.innerHTML = `<div class="grid2"><div class="layers"><div class="layer ${s.act === 'outer' ? 'active' : ''}">wrapper(*args, **kwargs)<small style="display:block;font-weight:400">the added behaviour</small>
+      <div class="layer inner ${s.act === 'inner' ? 'active' : ''}" style="margin-top:8px">calculate_sum()<small style="display:block;font-weight:400">the original function</small></div></div></div>
+      <div><b>What happens</b><div style="margin-top:6px;font:13.5px ui-monospace,monospace">${s.log.map(l => `<div class="fadein">▸ ${esc(l)}</div>`).join('') || '<span class="legend">(nothing yet)</span>'}</div></div></div>`;
+  }
+});
+
+/* 19. inheritance figures (SVG) */
+(function () {
+  const host = document.getElementById('inh-figs'); if (!host) return;
+  function fig(title, nodes, edges, h = 150) {
+    const box = (n) => `<rect x="${n.x - 34}" y="${n.y - 15}" width="68" height="30" rx="9" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${n.t}</text>`;
+    const by = Object.fromEntries(nodes.map(n => [n.id, n]));
+    const line = ([c, p]) => `<line x1="${by[c].x}" y1="${by[c].y - 15}" x2="${by[p].x}" y2="${by[p].y + 15}" stroke="currentColor" stroke-width="2" marker-end="url(#ah)"/>`;
+    return `<div class="card"><b>${title}</b><svg viewBox="0 0 240 ${h}" style="width:100%"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>${edges.map(line).join('')}${nodes.map(box).join('')}</svg><div class="legend">arrow = "inherits from" (child → parent)</div></div>`;
+  }
+  host.innerHTML =
+    fig('Single', [{id: 'p', t: 'Animal', x: 120, y: 30}, {id: 'c', t: 'Dog', x: 120, y: 110}], [['c', 'p']]) +
+    fig('Multilevel', [{id: 'g', t: 'Grandfather', x: 120, y: 25}, {id: 'f', t: 'Father', x: 120, y: 80}, {id: 's', t: 'Son', x: 120, y: 135}], [['f', 'g'], ['s', 'f']], 160) +
+    fig('Multiple', [{id: 'f', t: 'Father', x: 60, y: 30}, {id: 'm', t: 'Mother', x: 180, y: 30}, {id: 'c', t: 'Child', x: 120, y: 110}], [['c', 'f'], ['c', 'm']]) +
+    fig('Hierarchical', [{id: 'p', t: 'Parent', x: 120, y: 30}, {id: 'a', t: 'Child1', x: 60, y: 110}, {id: 'b', t: 'Child2', x: 180, y: 110}], [['a', 'p'], ['b', 'p']]) +
+    fig('Hybrid (diamond)', [{id: 'a', t: 'A', x: 120, y: 22}, {id: 'b', t: 'B', x: 60, y: 80}, {id: 'c', t: 'C', x: 180, y: 80}, {id: 'd', t: 'D', x: 120, y: 138}], [['b', 'a'], ['c', 'a'], ['d', 'b'], ['d', 'c']], 165);
+})();
+</script>
+</body></html>

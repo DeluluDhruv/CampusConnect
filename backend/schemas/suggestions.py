@@ -1,4 +1,3 @@
-"""Shapes of the match-suggestion response. A suggestion is a SIMILARITY HINT, never proof of ownership."""
 from datetime import date
 
 from pydantic import BaseModel
@@ -6,7 +5,7 @@ from pydantic import BaseModel
 
 class SharedTerm(BaseModel):
     term: str
-    contribution: float   # how much this shared word added to the similarity score
+    contribution: float
 
 
 class Suggestion(BaseModel):
@@ -18,10 +17,10 @@ class Suggestion(BaseModel):
     event_date: date
     status: str
     has_photo: bool
-    similarity: float            # cosine similarity of the wording, 0 to 1. NOT a probability
-    shared_terms: list[SharedTerm]   # the main shared words behind the score (the explanation)
-    same_category: bool          # context only: not used in the score
-    same_location: bool          # context only: not used in the score
+    similarity: float
+    shared_terms: list[SharedTerm]
+    same_category: bool
+    same_location: bool
 
 
 class SuggestionSource(BaseModel):

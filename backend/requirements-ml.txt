@@ -1,5 +1,2 @@
-# Extra packages for the research / matching experiments (Phases 8 and 9). Install with:
-#   pip install -r requirements-ml.txt
-# numpy and scikit-learn are already runtime dependencies (see requirements.txt); this adds pandas for the experiments.
 -r requirements.txt
 pandas==3.0.6

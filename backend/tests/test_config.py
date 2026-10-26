@@ -27,7 +27,9 @@ def test_blank_values_count_as_missing():
     assert load_settings({**GOOD, "DB_USER": "   "}).db is None
 
 
-@pytest.mark.parametrize("key,value", [("DB_PORT", "abc"), ("DB_PORT", "70000"), ("DB_POOL_SIZE", "0"), ("DB_CONNECT_TIMEOUT", "-1")])
+@pytest.mark.parametrize(
+    "key,value", [("DB_PORT", "abc"), ("DB_PORT", "70000"), ("DB_POOL_SIZE", "0"), ("DB_CONNECT_TIMEOUT", "-1")]
+)
 def test_invalid_numbers_are_rejected(key, value):
     with pytest.raises(ConfigError) as err:
         load_database_settings({**GOOD, key: value})

@@ -1,5 +1,3 @@
-"""HTTP-level tests of the report routes. Auth AND the report store are in-memory TEST DOUBLES (fakes.py) injected
-through dependency overrides: these check routing, validation, authorization and error handling, NOT MySQL."""
 import io
 from datetime import date
 
@@ -16,8 +14,14 @@ from services.photo_service import PhotoStorage
 from services.report_service import ReportService
 
 TODAY = date.today().isoformat()
-LOST = {"report_type": "lost", "title": "Blue calculator", "category": "Electronics",
-        "description": "Blue scientific calculator with a scratch.", "location": "Library", "event_date": TODAY}
+LOST = {
+    "report_type": "lost",
+    "title": "Blue calculator",
+    "category": "Electronics",
+    "description": "Blue scientific calculator with a scratch.",
+    "location": "Library",
+    "event_date": TODAY,
+}
 FOUND = {**LOST, "report_type": "found", "title": "Calculator (blue)", "private_verification_detail": "Sticker colour"}
 USER = {"display_name": "Asha", "email": "asha@example.test", "password": "a-good-password"}
 OTHER = {"display_name": "Ben", "email": "ben@example.test", "password": "a-good-password"}
@@ -37,6 +41,7 @@ def world(tmp_path):
         if account:
             assert c.post("/api/auth/register", json=account).status_code == 201
         return c
+
     return browser, store, tmp_path
 
 
@@ -46,19 +51,23 @@ def png_bytes():
     return buf.getvalue()
 
 
-# ---------- authentication required ----------
-@pytest.mark.parametrize("method,path,kwargs", [
-    ("post", "/api/reports", {"json": LOST}), ("get", "/api/reports/mine", {}), ("patch", "/api/reports/1", {"json": {"title": "New title"}}),
-    ("post", "/api/reports/1/status", {"json": {"status": "closed"}}), ("post", "/api/reports/1/photo", {"files": {"file": ("a.png", b"x", "image/png")}}),
-    ("delete", "/api/reports/1/photo", {}),
-])
+@pytest.mark.parametrize(
+    "method,path,kwargs",
+    [
+        ("post", "/api/reports", {"json": LOST}),
+        ("get", "/api/reports/mine", {}),
+        ("patch", "/api/reports/1", {"json": {"title": "New title"}}),
+        ("post", "/api/reports/1/status", {"json": {"status": "closed"}}),
+        ("post", "/api/reports/1/photo", {"files": {"file": ("a.png", b"x", "image/png")}}),
+        ("delete", "/api/reports/1/photo", {}),
+    ],
+)
 def test_changing_things_needs_login(world, method, path, kwargs):
     browser, _, _ = world
     r = getattr(browser(), method)(path, **kwargs)
     assert r.status_code == 401 and r.json()["error"]["code"] == "not_authenticated"
 
 
-# ---------- create ----------
 def test_create_lost_and_found(world):
     browser, store, _ = world
     a = browser(USER)
@@ -80,9 +89,17 @@ def test_owner_is_never_taken_from_the_request(world):
     assert r.status_code == 422
 
 
-@pytest.mark.parametrize("patch,field", [({"title": "ab"}, "title"), ({"category": "Weapons"}, "category"), ({"location": "Moon"}, "location"),
-                                           ({"event_date": "2999-01-01"}, "event_date"), ({"description": "short"}, "description"),
-                                           ({"report_type": "stolen"}, "report_type")])
+@pytest.mark.parametrize(
+    "patch,field",
+    [
+        ({"title": "ab"}, "title"),
+        ({"category": "Weapons"}, "category"),
+        ({"location": "Moon"}, "location"),
+        ({"event_date": "2999-01-01"}, "event_date"),
+        ({"description": "short"}, "description"),
+        ({"report_type": "stolen"}, "report_type"),
+    ],
+)
 def test_invalid_creation_is_422_with_the_field_named(world, patch, field):
     browser, store, _ = world
     r = browser(USER).post("/api/reports", json={**LOST, **patch})
@@ -100,7 +117,6 @@ def test_found_report_without_private_detail_is_refused(world):
     assert r.status_code == 422
 
 
-# ---------- read / search / pagination ----------
 def test_public_can_browse_and_view_details_without_login(world):
     browser, _, _ = world
     rid = browser(USER).post("/api/reports", json=FOUND).json()["data"]["report"]["id"]
@@ -117,7 +133,15 @@ def test_search_filter_and_pagination_over_http(world):
     a = browser(USER)
     for i in range(14):
         a.post("/api/reports", json={**LOST, "title": f"Calculator number {i:02d}"})
-    a.post("/api/reports", json={**FOUND, "title": "Red umbrella", "category": "Other", "description": "Red umbrella with a wooden handle."})
+    a.post(
+        "/api/reports",
+        json={
+            **FOUND,
+            "title": "Red umbrella",
+            "category": "Other",
+            "description": "Red umbrella with a wooden handle.",
+        },
+    )
     anon = browser()
     assert anon.get("/api/reports", params={"type": "found"}).json()["data"]["total"] == 1
     assert anon.get("/api/reports", params={"q": "umbrella"}).json()["data"]["items"][0]["title"] == "Red umbrella"
@@ -126,8 +150,19 @@ def test_search_filter_and_pagination_over_http(world):
     assert (p2["total"], p2["total_pages"], len(p2["items"]), p2["page"]) == (15, 2, 5, 2)
 
 
-@pytest.mark.parametrize("params", [{"page": 0}, {"page_size": 51}, {"type": "stolen"}, {"status": "deleted"}, {"since": 5},
-                                      {"category": "Weapons"}, {"page": "abc"}, {"unknown": "x"}])
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"page": 0},
+        {"page_size": 51},
+        {"type": "stolen"},
+        {"status": "deleted"},
+        {"since": 5},
+        {"category": "Weapons"},
+        {"page": "abc"},
+        {"unknown": "x"},
+    ],
+)
 def test_invalid_query_parameters_are_422(world, params):
     r = world[0]().get("/api/reports", params=params)
     assert r.status_code == 422 and r.json()["error"]["code"] == "validation_error"
@@ -151,15 +186,16 @@ def test_mine_is_not_confused_with_an_id_and_shows_only_my_reports(world):
     assert [i["title"] for i in a.get("/api/reports/mine").json()["data"]["items"]] == ["Blue calculator"]
 
 
-# ---------- ownership ----------
 def test_other_users_cannot_edit_or_change_status_or_photo(world):
     browser, store, _ = world
     a, b = browser(USER), browser(OTHER)
     rid = a.post("/api/reports", json=LOST).json()["data"]["report"]["id"]
-    for r in (b.patch(f"/api/reports/{rid}", json={"title": "Hijacked title"}),
-              b.post(f"/api/reports/{rid}/status", json={"status": "resolved"}),
-              b.post(f"/api/reports/{rid}/photo", files={"file": ("a.png", png_bytes(), "image/png")}),
-              b.delete(f"/api/reports/{rid}/photo")):
+    for r in (
+        b.patch(f"/api/reports/{rid}", json={"title": "Hijacked title"}),
+        b.post(f"/api/reports/{rid}/status", json={"status": "resolved"}),
+        b.post(f"/api/reports/{rid}/photo", files={"file": ("a.png", png_bytes(), "image/png")}),
+        b.delete(f"/api/reports/{rid}/photo"),
+    ):
         assert r.status_code == 403 and r.json()["error"]["code"] == "forbidden"
     assert store.rows[rid]["title"] == "Blue calculator" and store.rows[rid]["status"] == "open"
 
@@ -167,7 +203,7 @@ def test_other_users_cannot_edit_or_change_status_or_photo(world):
 def test_changing_the_id_in_the_url_does_not_bypass_ownership(world):
     browser, store, _ = world
     a, b = browser(USER), browser(OTHER)
-    a.post("/api/reports", json=LOST)                                   # id 1 belongs to Asha
+    a.post("/api/reports", json=LOST)
     b_id = b.post("/api/reports", json={**LOST, "title": "Ben's item"}).json()["data"]["report"]["id"]
     assert b.patch("/api/reports/1", json={"title": "Taking over"}).status_code == 403
     assert b.patch(f"/api/reports/{b_id}", json={"title": "My own edit"}).status_code == 200
@@ -188,7 +224,9 @@ def test_status_flow_over_http(world):
     browser, _, _ = world
     a, anon = browser(USER), browser()
     rid = a.post("/api/reports", json=LOST).json()["data"]["report"]["id"]
-    assert a.post(f"/api/reports/{rid}/status", json={"status": "closed"}).json()["data"]["report"]["status"] == "closed"
+    assert (
+        a.post(f"/api/reports/{rid}/status", json={"status": "closed"}).json()["data"]["report"]["status"] == "closed"
+    )
     assert anon.get(f"/api/reports/{rid}").status_code == 404 and a.get(f"/api/reports/{rid}").status_code == 200
     assert a.post(f"/api/reports/{rid}/status", json={"status": "open"}).status_code == 200
     done = a.post(f"/api/reports/{rid}/status", json={"status": "resolved"}).json()["data"]["report"]
@@ -206,7 +244,6 @@ def test_nothing_can_be_deleted(world):
     assert a.delete(f"/api/reports/{rid}").status_code == 405
 
 
-# ---------- database problems ----------
 def test_database_failure_gives_a_safe_503_and_no_fake_success(world):
     browser, store, _ = world
     a = browser(USER)
@@ -221,7 +258,7 @@ def test_database_failure_gives_a_safe_503_and_no_fake_success(world):
 def test_without_any_database_the_real_wiring_fails_safely(client):
     assert client.get("/api/reports").status_code == 503
     assert client.get("/api/reports/1").status_code == 503
-    assert client.post("/api/reports", json=LOST).status_code == 401  # not logged in is checked first
+    assert client.post("/api/reports", json=LOST).status_code == 401
 
 
 def test_report_responses_never_include_the_owner_id_or_contact_data(world):
@@ -231,21 +268,24 @@ def test_report_responses_never_include_the_owner_id_or_contact_data(world):
     assert "user_id" not in text and "asha@example.test" not in text and "contact" not in text
 
 
-# ---------- photos ----------
 def test_photo_upload_serve_replace_and_remove(world):
     browser, store, tmp = world
     a, anon = browser(USER), browser()
     rid = a.post("/api/reports", json=LOST).json()["data"]["report"]["id"]
-    assert anon.get(f"/api/reports/{rid}/photo").status_code == 404           # no photo yet
+    assert anon.get(f"/api/reports/{rid}/photo").status_code == 404
     up = a.post(f"/api/reports/{rid}/photo", files={"file": ("../../evil.png", png_bytes(), "image/png")})
     assert up.status_code == 200 and up.json()["data"]["report"]["has_photo"] is True
     stored = store.rows[rid]["photo_path"]
     assert len(stored) == 36 and "evil" not in stored and (tmp / "photos" / stored).is_file()
     shown = anon.get(f"/api/reports/{rid}/photo")
-    assert shown.status_code == 200 and shown.headers["content-type"] == "image/jpeg" and shown.headers["x-content-type-options"] == "nosniff"
+    assert (
+        shown.status_code == 200
+        and shown.headers["content-type"] == "image/jpeg"
+        and shown.headers["x-content-type-options"] == "nosniff"
+    )
     assert Image.open(io.BytesIO(shown.content)).format == "JPEG"
     a.post(f"/api/reports/{rid}/photo", files={"file": ("b.png", png_bytes(), "image/png")})
-    assert not (tmp / "photos" / stored).exists()                              # the old file was removed
+    assert not (tmp / "photos" / stored).exists()
     assert a.delete(f"/api/reports/{rid}/photo").json()["data"]["report"]["has_photo"] is False
     assert anon.get(f"/api/reports/{rid}/photo").status_code == 404
 
@@ -254,19 +294,25 @@ def test_photo_must_be_a_real_image(world):
     browser, store, tmp = world
     a = browser(USER)
     rid = a.post("/api/reports", json=LOST).json()["data"]["report"]["id"]
-    for name, data, ctype in (("a.png", b"<script>alert(1)</script>", "image/png"), ("a.jpg", b"", "image/jpeg"),
-                              ("a.php", b"<?php echo 1;?>", "application/x-php")):
+    for name, data, ctype in (
+        ("a.png", b"<script>alert(1)</script>", "image/png"),
+        ("a.jpg", b"", "image/jpeg"),
+        ("a.php", b"<?php echo 1;?>", "application/x-php"),
+    ):
         r = a.post(f"/api/reports/{rid}/photo", files={"file": (name, data, ctype)})
         assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_photo"
     assert store.rows[rid]["photo_path"] is None
-    assert not (tmp / "photos").exists() or list((tmp / "photos").iterdir()) == []  # nothing was written to disk
+    assert not (tmp / "photos").exists() or list((tmp / "photos").iterdir()) == []
 
 
 def test_photo_too_big_is_413(world):
     browser, _, _ = world
     a = browser(USER)
     rid = a.post("/api/reports", json=LOST).json()["data"]["report"]["id"]
-    r = a.post(f"/api/reports/{rid}/photo", files={"file": ("big.jpg", b"\xff\xd8" + b"0" * (5 * 1024 * 1024 + 10), "image/jpeg")})
+    r = a.post(
+        f"/api/reports/{rid}/photo",
+        files={"file": ("big.jpg", b"\xff\xd8" + b"0" * (5 * 1024 * 1024 + 10), "image/jpeg")},
+    )
     assert r.status_code == 413
 
 
@@ -276,7 +322,10 @@ def test_photo_of_a_closed_report_is_hidden_from_others(world):
     rid = a.post("/api/reports", json=LOST).json()["data"]["report"]["id"]
     a.post(f"/api/reports/{rid}/photo", files={"file": ("a.png", png_bytes(), "image/png")})
     a.post(f"/api/reports/{rid}/status", json={"status": "closed"})
-    assert anon.get(f"/api/reports/{rid}/photo").status_code == 404 and a.get(f"/api/reports/{rid}/photo").status_code == 200
+    assert (
+        anon.get(f"/api/reports/{rid}/photo").status_code == 404
+        and a.get(f"/api/reports/{rid}/photo").status_code == 200
+    )
 
 
 def test_missing_file_on_disk_is_a_clean_404(world):

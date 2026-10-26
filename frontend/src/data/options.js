@@ -1,5 +1,3 @@
-// Allowed values for forms and filters. These MUST match backend/core/constants.py
-// (a backend test fails if the two lists drift apart).
 
 export const CATEGORIES = [
   'Electronics', 'ID / Cards', 'Books / Notes', 'Bags / Wallets',

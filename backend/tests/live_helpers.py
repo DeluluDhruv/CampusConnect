@@ -1,5 +1,3 @@
-"""Shared helpers for the live (real MySQL) test files. Every account is created with a random e-mail address
-`live-<hex>@example.test`; cleanup removes ONLY rows belonging to the accounts a test created."""
 import uuid
 from dataclasses import replace
 
@@ -18,7 +16,9 @@ def make_live_fixture(extra_cleanup=None):
     def live(live_database, tmp_path):
         with live_database.connection() as conn:
             cur = conn.cursor()
-            cur.execute("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'reports' AND column_name = 'verification_question'")
+            cur.execute(
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'reports' AND column_name = 'verification_question'"
+            )
             if cur.fetchone()[0] < 1:
                 pytest.skip("migrations 001 to 003 have not all been applied")
         settings = replace(load_settings(), upload_dir=tmp_path / "photos")
@@ -41,7 +41,12 @@ def make_live_fixture(extra_cleanup=None):
                 email = f"live-{uuid.uuid4().hex[:10]}@example.test"
                 emails.append(email)
                 c = TestClient(app or Live.app(), headers=CSRF_HEADERS)
-                assert c.post("/api/auth/register", json={"display_name": name, "email": email, "password": PASSWORD}).status_code == 201
+                assert (
+                    c.post(
+                        "/api/auth/register", json={"display_name": name, "email": email, "password": PASSWORD}
+                    ).status_code
+                    == 201
+                )
                 c.email = email
                 return c
 
@@ -54,15 +59,22 @@ def make_live_fixture(extra_cleanup=None):
             @staticmethod
             def expire_sessions(email):
                 with live_database.transaction() as conn:
-                    conn.cursor().execute("UPDATE sessions SET expires_at = UTC_TIMESTAMP() - INTERVAL 1 HOUR "
-                                          "WHERE user_id = (SELECT id FROM users WHERE email = %s)", (email,))
+                    conn.cursor().execute(
+                        "UPDATE sessions SET expires_at = UTC_TIMESTAMP() - INTERVAL 1 HOUR "
+                        "WHERE user_id = (SELECT id FROM users WHERE email = %s)",
+                        (email,),
+                    )
 
         yield Live
         with live_database.transaction() as conn:
             cur = conn.cursor()
             for e in emails:
-                cur.execute("DELETE FROM claims WHERE claimant_id = (SELECT id FROM users WHERE email = %s) "
-                            "OR report_id IN (SELECT id FROM reports WHERE user_id = (SELECT id FROM users WHERE email = %s))", (e, e))
+                cur.execute(
+                    "DELETE FROM claims WHERE claimant_id = (SELECT id FROM users WHERE email = %s) "
+                    "OR report_id IN (SELECT id FROM reports WHERE user_id = (SELECT id FROM users WHERE email = %s))",
+                    (e, e),
+                )
                 cur.execute("DELETE FROM reports WHERE user_id = (SELECT id FROM users WHERE email = %s)", (e,))
-                cur.execute("DELETE FROM users WHERE email = %s", (e,))   # sessions go with the user (ON DELETE CASCADE)
+                cur.execute("DELETE FROM users WHERE email = %s", (e,))
+
     return live

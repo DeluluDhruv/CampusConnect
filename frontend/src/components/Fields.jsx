@@ -1,8 +1,6 @@
 import { useId, useState } from 'react'
 import Icon from './Icon.jsx'
 
-// FieldShell draws the label, hint and error around any input. The ids connect
-// them (aria-describedby) so screen readers read the hint and error with the input.
 function FieldShell({ ids, label, required, optional, hint, error, wide, children }) {
   return (
     <div className={`field${wide ? ' field--wide' : ''}`}>
@@ -65,7 +63,6 @@ export function SelectField({ id, label, required, optional, hint, error, wide, 
   )
 }
 
-// Password input with an accessible show/hide button.
 export function PasswordField({ id, label, required, hint, error, wide, ...props }) {
   const ids = useIds(id, hint, error)
   const [visible, setVisible] = useState(false)

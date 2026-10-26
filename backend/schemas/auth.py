@@ -1,10 +1,9 @@
-"""Shapes of the authentication requests and responses."""
 import re
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
-MAX_PASSWORD = 128  # a ceiling stops people from sending huge strings to the (deliberately slow) hasher
+MAX_PASSWORD = 128
 
 
 def _clean_email(value: str) -> str:
@@ -15,7 +14,7 @@ def _clean_email(value: str) -> str:
 
 
 class RegisterRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")  # reject unexpected fields, for example an injected "role" or "id"
+    model_config = ConfigDict(extra="forbid")
 
     display_name: str
     email: str
@@ -69,7 +68,6 @@ class LoginRequest(BaseModel):
 
 
 class UserPublic(BaseModel):
-    """What the API may say about a user. Never includes the password hash or private contact details."""
     id: int
     email: str
     display_name: str

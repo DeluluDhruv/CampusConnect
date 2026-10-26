@@ -19,12 +19,12 @@ export default function ReportDetail() {
   const [actionError, setActionError] = useState('')
   const [confirmClose, setConfirmClose] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [claimsVersion, setClaimsVersion] = useState(0) // bumped to make the claims list reload
+  const [claimsVersion, setClaimsVersion] = useState(0)
   useDocumentTitle(state.report ? state.report.title : 'Report')
 
   useEffect(() => {
     const controller = new AbortController()
-    setState((s) => (s.report ? s : { ...s, status: 'loading' })) // a refresh keeps the page on screen
+    setState((s) => (s.report ? s : { ...s, status: 'loading' }))
     getReport(id, controller.signal)
       .then((report) => setState({ status: 'ready', report, error: '', notFound: false }))
       .catch((err) => err.name !== 'AbortError' && setState({ status: 'error', report: null, error: err.message, notFound: err.status === 404 || err.status === 422 }))

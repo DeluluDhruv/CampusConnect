@@ -1,12 +1,3 @@
-"""Claim rules and errors shared by the service and the MySQL store, with no SQL and no HTTP in here.
-
-Decisions (also in docs/API_CLAIMS.md):
-  * Only FOUND reports can be claimed, and only while their status is open or claim_pending.
-  * You cannot claim your own report.
-  * One claim per user per report, ever (the database enforces it). A rejected claimant cannot try again.
-  * Approving a claim resolves the report and rejects the other pending claims (they are kept, not deleted).
-  * Rejecting the last pending claim returns a claim_pending report to open.
-"""
 from core.errors import AppError
 from services.report_service import ReportNotFound
 
@@ -51,9 +42,8 @@ class ClaimConflict(AppError):
 
 
 def check_claimable(report: dict | None, claimant_id: int) -> None:
-    """Raise unless `claimant_id` may claim this report right now. Order matters: hide first, then explain."""
     if report is None or (report["status"] == "closed" and report["user_id"] != claimant_id):
-        raise ReportNotFound()  # closed reports look non-existent to everyone except their owner
+        raise ReportNotFound()
     if report["user_id"] == claimant_id:
         raise CannotClaimOwnReport()
     if report["report_type"] != "found":
@@ -63,7 +53,6 @@ def check_claimable(report: dict | None, claimant_id: int) -> None:
 
 
 def check_reviewable(claim: dict | None, report: dict | None, owner_id: int) -> None:
-    """Raise unless `owner_id` may review this claim now. Run again inside the transaction, after locking."""
     if claim is None or report is None:
         raise ClaimNotFound()
     if report["user_id"] != owner_id:

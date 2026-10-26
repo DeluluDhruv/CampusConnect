@@ -17,7 +17,6 @@ export default function Navbar() {
   const navigate = useNavigate()
   const { status, user, logout, logoutError } = useAuth()
 
-  // Close the mobile menu when the page changes or Escape is pressed.
   useEffect(() => { setOpen(false) }, [location.pathname])
   useEffect(() => {
     if (!open) return
@@ -27,7 +26,7 @@ export default function Navbar() {
   }, [open])
 
   const onLogout = async () => {
-    navigate('/', { replace: true }) // leave the (protected) page first so we land on Home, not the login page
+    navigate('/', { replace: true })
     await logout()
   }
 

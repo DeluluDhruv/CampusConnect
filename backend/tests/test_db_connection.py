@@ -15,8 +15,9 @@ def test_unconfigured_database_reports_clearly():
 
 
 def test_unreachable_server_gives_safe_error_and_no_secret_in_logs(caplog):
-    # Port 1 on localhost has no MySQL, so the connection is refused quickly. No MySQL server is needed here.
-    db = Database(DatabaseSettings(host="127.0.0.1", port=1, name="x", user="someone", password=SECRET, connect_timeout=1))
+    db = Database(
+        DatabaseSettings(host="127.0.0.1", port=1, name="x", user="someone", password=SECRET, connect_timeout=1)
+    )
     with caplog.at_level(logging.DEBUG):
         with pytest.raises(DatabaseUnavailable) as err:
             db.ping()

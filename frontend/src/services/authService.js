@@ -1,4 +1,3 @@
-// Authentication calls. Each returns the user object, or throws an ApiError.
 import { api } from './apiClient.js'
 
 export const register = ({ displayName, email, password }) =>

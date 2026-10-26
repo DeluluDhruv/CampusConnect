@@ -1,5 +1,3 @@
-"""Checks the SQL the report store BUILDS and how it behaves, using fake cursors. It does not run SQL on MySQL
-(the live versions are in test_live_reports.py and are skipped until the database is set up)."""
 from datetime import date
 
 import mysql.connector
@@ -25,14 +23,17 @@ def test_owner_listing_includes_closed_reports_and_is_scoped_to_the_owner():
 
 
 def test_every_filter_becomes_a_parameter():
-    where, params = build_list_query(q="blue pen", type="lost", category="Electronics", location="Library", status="open",
-                                     since=30, today=TODAY)
+    where, params = build_list_query(
+        q="blue pen", type="lost", category="Electronics", location="Library", status="open", since=30, today=TODAY
+    )
     assert where.count("%s") == len(params) == 9
     assert params[:5] == ["lost", "Electronics", "Library", "open", date(2030, 5, 16)]
     assert "'closed'" in where
 
 
-@pytest.mark.parametrize("hostile", ["x'; DROP TABLE reports; --", "' OR '1'='1", "Robert'); DROP TABLE users;--", "\\"])
+@pytest.mark.parametrize(
+    "hostile", ["x'; DROP TABLE reports; --", "' OR '1'='1", "Robert'); DROP TABLE users;--", "\\"]
+)
 def test_user_text_never_appears_in_the_sql(hostile):
     where, params = build_list_query(q=hostile, category=hostile, location=hostile, type=hostile, status=hostile)
     for fragment in ("DROP", "OR '1'", "Robert"):
@@ -48,7 +49,7 @@ def test_like_wildcards_in_search_words_are_escaped():
 
 def test_search_limits_the_number_of_words():
     where, params = build_list_query(q="a b c d e f g h")
-    assert where.count("LIKE") == 10 and len(params) == 10  # 5 words x (title + description)
+    assert where.count("LIKE") == 10 and len(params) == 10
 
 
 class Cur:
@@ -69,19 +70,33 @@ class Cur:
 
 class Conn:
     def __init__(self, rowcount=1, row=None, fail_with=None):
-        self.executed, self.rowcount, self.row, self.fail_with, self.events = [], rowcount, row or {"n": 0, "id": 5}, fail_with, []
+        self.executed, self.rowcount, self.row, self.fail_with, self.events = (
+            [],
+            rowcount,
+            row or {"n": 0, "id": 5},
+            fail_with,
+            [],
+        )
 
     def cursor(self, dictionary=False):
         return Cur(self)
 
-    def commit(self): self.events.append("commit")
-    def rollback(self): self.events.append("rollback")
-    def close(self): self.events.append("close")
+    def commit(self):
+        self.events.append("commit")
+
+    def rollback(self):
+        self.events.append("rollback")
+
+    def close(self):
+        self.events.append("close")
 
 
 class Pool:
-    def __init__(self, conn): self.conn = conn
-    def get_connection(self): return self.conn
+    def __init__(self, conn):
+        self.conn = conn
+
+    def get_connection(self):
+        return self.conn
 
 
 def store(conn):
@@ -90,7 +105,14 @@ def store(conn):
     return MySQLReportStore(db)
 
 
-DATA = {"report_type": "lost", "title": "T title", "category": "Other", "description": "d" * 12, "location": "Library", "event_date": TODAY}
+DATA = {
+    "report_type": "lost",
+    "title": "T title",
+    "category": "Other",
+    "description": "d" * 12,
+    "location": "Library",
+    "event_date": TODAY,
+}
 
 
 def test_create_uses_parameters_and_the_given_owner_and_commits():
@@ -119,11 +141,18 @@ def test_status_change_is_conditional_on_the_current_status_and_owner():
     conn = Conn(rowcount=1)
     store(conn).change_status(report_id=4, owner_id=2, new_status="resolved", allowed_from={"open"})
     sql, params = conn.executed[0]
-    assert "AND user_id = %s AND status IN (%s)" in sql and "resolved_at = NOW()" in sql and params == ["resolved", 4, 2, "open"]
+    assert (
+        "AND user_id = %s AND status IN (%s)" in sql
+        and "resolved_at = NOW()" in sql
+        and params == ["resolved", 4, 2, "open"]
+    )
 
 
 def test_status_change_that_matches_nothing_returns_none():
-    assert store(Conn(rowcount=0)).change_status(report_id=4, owner_id=2, new_status="closed", allowed_from={"open"}) is None
+    assert (
+        store(Conn(rowcount=0)).change_status(report_id=4, owner_id=2, new_status="closed", allowed_from={"open"})
+        is None
+    )
 
 
 def test_photo_update_is_scoped_to_the_owner():
@@ -144,7 +173,9 @@ def test_database_errors_become_safe_503s_and_roll_back():
     conn = Conn(fail_with=mysql.connector.OperationalError(msg="host 10.0.0.5 user secret_user denied", errno=1045))
     with pytest.raises(AppError) as err:
         store(conn).create(owner_id=1, data=DATA)
-    assert err.value.status_code == 503 and "10.0.0.5" not in err.value.message and "secret_user" not in err.value.message
+    assert (
+        err.value.status_code == 503 and "10.0.0.5" not in err.value.message and "secret_user" not in err.value.message
+    )
     assert "rollback" in conn.events
 
 

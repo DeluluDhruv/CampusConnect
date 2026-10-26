@@ -1,4 +1,3 @@
-"""Shapes for the account's private hand-over contact (Phase 10)."""
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from schemas.reports import CONTROL_CHARS
@@ -7,7 +6,7 @@ from schemas.reports import CONTROL_CHARS
 class ContactUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    contact_info: str | None = None   # null or empty clears it
+    contact_info: str | None = None
 
     @field_validator("contact_info")
     @classmethod
@@ -18,7 +17,9 @@ class ContactUpdate(BaseModel):
         if CONTROL_CHARS.search(v):
             raise ValueError("The contact details contain characters that are not allowed.")
         if not 3 <= len(v) <= 255:
-            raise ValueError("Use between 3 and 255 characters, for example how the other person can reach you to hand the item over.")
+            raise ValueError(
+                "Use between 3 and 255 characters, for example how the other person can reach you to hand the item over."
+            )
         return v
 
 

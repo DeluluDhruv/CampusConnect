@@ -1,9 +1,3 @@
-"""The account's private hand-over contact (Phase 10). No SQL and no HTTP here.
-
-Why it exists: when a claim is APPROVED, the finder and the claimant need a way to arrange the hand-over. Each person may
-add one short, optional line of contact details. It is private: only its owner can read it through this service, and the
-claims service reveals it to the OTHER party of an approved claim and to nobody else.
-"""
 from typing import Protocol
 
 from schemas.account import ContactUpdate
@@ -19,7 +13,6 @@ class AccountService:
         self.store = store
 
     def get_contact(self, user: dict) -> dict:
-        """Only ever reads the logged-in user's own contact (the id comes from the session)."""
         return {"contact_info": self.store.get_contact(user["id"])}
 
     def set_contact(self, user: dict, body: ContactUpdate) -> dict:

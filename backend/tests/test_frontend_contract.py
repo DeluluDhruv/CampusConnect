@@ -1,4 +1,3 @@
-"""Guards against the frontend and backend disagreeing about the allowed lists (categories, locations, types, statuses)."""
 import re
 from pathlib import Path
 

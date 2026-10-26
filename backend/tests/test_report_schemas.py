@@ -6,8 +6,14 @@ from pydantic import ValidationError
 from schemas.reports import ReportCreate, ReportQuery, ReportUpdate, StatusChange
 
 TODAY = date.today()
-LOST = {"report_type": "lost", "title": "Blue calculator", "category": "Electronics",
-        "description": "Blue scientific calculator with a scratch.", "location": "Library", "event_date": TODAY.isoformat()}
+LOST = {
+    "report_type": "lost",
+    "title": "Blue calculator",
+    "category": "Electronics",
+    "description": "Blue scientific calculator with a scratch.",
+    "location": "Library",
+    "event_date": TODAY.isoformat(),
+}
 FOUND = {**LOST, "report_type": "found", "private_verification_detail": "Sticker colour"}
 
 
@@ -28,12 +34,22 @@ def test_required_fields(missing):
     assert missing in fields_failing(ReportCreate, data)
 
 
-@pytest.mark.parametrize("patch", [
-    {"title": "ab"}, {"title": "x" * 101}, {"title": "   "}, {"description": "too short"}, {"description": "y" * 1001},
-    {"category": "Weapons"}, {"location": "The moon"}, {"report_type": "stolen"},
-    {"event_date": (TODAY + timedelta(days=1)).isoformat()}, {"event_date": (TODAY - timedelta(days=800)).isoformat()},
-    {"title": "Blue\x00calculator"},
-])
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"title": "ab"},
+        {"title": "x" * 101},
+        {"title": "   "},
+        {"description": "too short"},
+        {"description": "y" * 1001},
+        {"category": "Weapons"},
+        {"location": "The moon"},
+        {"report_type": "stolen"},
+        {"event_date": (TODAY + timedelta(days=1)).isoformat()},
+        {"event_date": (TODAY - timedelta(days=800)).isoformat()},
+        {"title": "Blue\x00calculator"},
+    ],
+)
 def test_invalid_values_are_rejected(patch):
     with pytest.raises(ValidationError):
         ReportCreate(**{**LOST, **patch})
@@ -46,14 +62,18 @@ def test_found_needs_a_private_detail_and_lost_must_not_have_one():
         ReportCreate(**{**LOST, "private_verification_detail": "secret mark"})
 
 
-@pytest.mark.parametrize("text", ["Call me on 9876543210 please", "Roll no 2021 3456 7890", "mail me at a@b.com", "ID 1234-5678-9012"])
+@pytest.mark.parametrize(
+    "text", ["Call me on 9876543210 please", "Roll no 2021 3456 7890", "mail me at a@b.com", "ID 1234-5678-9012"]
+)
 def test_phone_numbers_ids_and_emails_are_refused_in_public_text(text):
     with pytest.raises(ValidationError, match="phone number, ID number or email"):
         ReportCreate(**{**LOST, "description": f"Blue calculator. {text}"})
 
 
 def test_ordinary_numbers_are_fine():
-    assert ReportCreate(**{**LOST, "title": "Casio fx-991 calculator", "description": "Casio fx-991ES, 12 buttons, bought in 2024."})
+    assert ReportCreate(
+        **{**LOST, "title": "Casio fx-991 calculator", "description": "Casio fx-991ES, 12 buttons, bought in 2024."}
+    )
 
 
 def test_the_private_detail_is_not_scanned_for_numbers():
@@ -96,8 +116,22 @@ def test_query_defaults_and_cleaning():
     assert (q.q, q.category, q.location, q.page, q.page_size) == ("blue", None, None, 1, 12)
 
 
-@pytest.mark.parametrize("bad", [{"page": 0}, {"page": -1}, {"page_size": 0}, {"page_size": 51}, {"type": "stolen"},
-                                  {"status": "deleted"}, {"since": 5}, {"category": "Weapons"}, {"location": "Moon"}, {"q": "x" * 101}, {"sort": "id"}])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"page": 0},
+        {"page": -1},
+        {"page_size": 0},
+        {"page_size": 51},
+        {"type": "stolen"},
+        {"status": "deleted"},
+        {"since": 5},
+        {"category": "Weapons"},
+        {"location": "Moon"},
+        {"q": "x" * 101},
+        {"sort": "id"},
+    ],
+)
 def test_invalid_query_parameters(bad):
     with pytest.raises(ValidationError):
         ReportQuery(**bad)

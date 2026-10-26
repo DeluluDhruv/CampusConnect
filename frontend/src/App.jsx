@@ -11,8 +11,6 @@ import Register from './pages/Register.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
 
-// Each <Route> maps a URL to a page. They all share PublicLayout (navbar + footer).
-// RequireAuth = login needed (the dashboard). GuestOnly = only for logged-out visitors.
 export default function App() {
   return (
     <Routes>

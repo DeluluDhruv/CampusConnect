@@ -6,12 +6,11 @@ import { formatDate } from './ReportCard.jsx'
 import { EmptyState, ErrorState, LoadingState } from './States.jsx'
 import { getReportClaims, reviewClaim } from '../services/claimsService.js'
 
-/** The report owner's list of claims on one found report, with Approve / Reject for pending ones. */
 export default function IncomingClaims({ reportId, version, onChanged }) {
   const [state, setState] = useState({ status: 'loading', items: [], error: '' })
   const [attempt, setAttempt] = useState(0)
-  const [notes, setNotes] = useState({})          // optional note per claim
-  const [confirming, setConfirming] = useState(null) // claim id waiting for "Yes, approve"
+  const [notes, setNotes] = useState({})
+  const [confirming, setConfirming] = useState(null)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
 
@@ -30,10 +29,10 @@ export default function IncomingClaims({ reportId, version, onChanged }) {
       await reviewClaim(claim.id, decision, notes[claim.id])
       setConfirming(null)
       setAttempt((a) => a + 1)
-      onChanged?.() // the report may now be resolved or open again
+      onChanged?.()
     } catch (err) {
       setActionError(err.message)
-      setAttempt((a) => a + 1) // show the real, current state (for example "already reviewed")
+      setAttempt((a) => a + 1)
     } finally {
       setBusy(false)
     }

@@ -5,7 +5,6 @@ import { TextField } from './Fields.jsx'
 import { LoadingState } from './States.jsx'
 import { getMyContact, saveMyContact } from '../services/accountService.js'
 
-/** Where the other person should reach me after a claim is approved. Private: shown to the other party of an APPROVED claim only. */
 export default function ContactForm() {
   const [state, setState] = useState({ status: 'loading', error: '' })
   const [value, setValue] = useState('')

@@ -14,7 +14,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle.js'
 
 export default function Dashboard() {
   useDocumentTitle('Dashboard')
-  const { user } = useAuth() // this page is wrapped in <RequireAuth>, so a user always exists here
+  const { user } = useAuth()
   const [mine, setMine] = useState({ status: 'loading', data: null, error: '' })
   const [incoming, setIncoming] = useState({ status: 'loading', data: null, error: '' })
   const [submitted, setSubmitted] = useState({ status: 'loading', data: null, error: '' })
@@ -36,7 +36,6 @@ export default function Dashboard() {
     return () => controller.abort()
   }, [attempt])
 
-  // Possible matches: suggestions for (up to) my 5 newest open reports. A failure for one report does not hide the others.
   useEffect(() => {
     if (mine.status !== 'ready') return undefined
     const controller = new AbortController()
@@ -53,7 +52,6 @@ export default function Dashboard() {
     return () => controller.abort()
   }, [mine])
 
-  // Recent activity: real events from data already loaded above (no extra API, nothing invented).
   const activity = [
     ...(mine.data?.items || []).map((r) => ({ key: `r${r.id}`, when: r.created_at, text: `You reported a ${r.report_type} item: ${r.title}` })),
     ...(submitted.data?.items || []).flatMap((c) => [

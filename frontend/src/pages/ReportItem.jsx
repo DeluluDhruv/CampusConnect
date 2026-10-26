@@ -4,7 +4,6 @@ import ReportForm from '../components/ReportForm.jsx'
 import { createReport, uploadReportPhoto } from '../services/reportsService.js'
 import useDocumentTitle from '../hooks/useDocumentTitle.js'
 
-// Create a report. This page is wrapped in <RequireAuth>, so a logged-in user always exists here.
 export default function ReportItem() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -12,7 +11,6 @@ export default function ReportItem() {
   useDocumentTitle(type === 'lost' ? 'Report a lost item' : 'Report a found item')
 
   const onSubmit = async ({ type: reportType, fields, photo }) => {
-    // The server decides the owner from the login session. We never send a user id.
     const report = await createReport({ report_type: reportType, ...fields })
     let notice = 'Your report was saved.'
     let noticeKind = 'success'
@@ -36,7 +34,6 @@ export default function ReportItem() {
       </PageHead>
 
       <div className="form-layout">
-        {/* key={type}: switching lost/found gives a fresh form so fields from the other type never leak across */}
         <ReportForm key={type} type={type} onTypeChange={(t) => setParams({ type: t }, { replace: true })}
           submitLabel="Submit report" onSubmit={onSubmit} />
         <aside className="card aside-card" aria-label="Tips">

@@ -1,7 +1,3 @@
-"""Tests for the lost-and-found DATASET tooling (Phase 7). Pure Python, no database, no network, no ML libraries.
-
-Run from the project root:   backend/.venv/Scripts/python.exe -m pytest research/tests -q
-"""
 import copy
 import importlib.util
 import json
@@ -38,11 +34,9 @@ def check_eval(rows):
 
 
 def mutated(rows, **kwargs):
-    """A deep copy of the rows with some modification applied by the caller (to test that the validator notices)."""
     return copy.deepcopy(rows)
 
 
-# ------------------------------------------------------------------ the real files pass
 def test_files_exist():
     assert PILOT.is_file() and SYNTHETIC.is_file() and MANIFEST.is_file()
 
@@ -59,7 +53,6 @@ def test_columns_are_exactly_the_schema(pilot, synthetic):
     assert list(pilot[0]) == schema.COLUMNS and list(synthetic[0]) == schema.COLUMNS
 
 
-# ------------------------------------------------------------------ consistency with the application
 def test_categories_and_locations_match_the_backend():
     path = ROOT / "backend" / "core" / "constants.py"
     spec = importlib.util.spec_from_file_location("backend_constants", path)
@@ -72,7 +65,6 @@ def test_every_catalogue_item_uses_an_app_category():
     assert {item["category"] for item in gen.CATALOGUE} <= set(schema.CATEGORIES)
 
 
-# ------------------------------------------------------------------ honesty about the data
 def test_everything_is_labelled_synthetic(pilot, synthetic):
     assert {r["source"] for r in pilot} == {"synthetic_handwritten"}
     assert {r["source"] for r in synthetic} == {"synthetic_generated"}
@@ -90,10 +82,11 @@ def test_manifest_states_no_real_data_and_matches_the_file(synthetic):
 def test_no_personal_contact_details_anywhere(pilot, synthetic):
     for r in pilot + synthetic:
         text = " ".join([r["title"], r["description"], r["brand"], r["marks"]])
-        assert not validate.EMAIL_LIKE.search(text) and not validate.PHONE_LIKE.search(re.sub(r"[\s\-.]", "", text)), r["report_id"]
+        assert not validate.EMAIL_LIKE.search(text) and not validate.PHONE_LIKE.search(re.sub(r"[\s\-.]", "", text)), r[
+            "report_id"
+        ]
 
 
-# ------------------------------------------------------------------ reproducibility
 def test_generator_output_equals_the_committed_file(synthetic):
     assert gen.build_rows() == synthetic
 
@@ -105,10 +98,9 @@ def test_generator_is_deterministic():
 def test_a_different_seed_gives_different_data(monkeypatch, synthetic):
     monkeypatch.setattr(gen, "SEED", 7)
     other = gen.build_rows()
-    assert other != synthetic and check_eval(other) == []   # still a valid dataset
+    assert other != synthetic and check_eval(other) == []
 
 
-# ------------------------------------------------------------------ leakage control on the real data
 def test_each_confusable_set_and_object_lives_in_one_split(synthetic):
     for column in ("confusable_set", "item_group_id"):
         where = defaultdict(set)
@@ -129,13 +121,19 @@ def test_wording_templates_are_not_shared_between_splits(synthetic):
 
 
 def test_split_sizes_follow_the_plan_by_confusable_set(synthetic):
-    sets = {split: len({r["confusable_set"] for r in synthetic if r["split"] == split}) for split in schema.EVALUATION_SPLITS}
+    sets = {
+        split: len({r["confusable_set"] for r in synthetic if r["split"] == split})
+        for split in schema.EVALUATION_SPLITS
+    }
     total = sum(sets.values())
     assert total == len(gen.CATALOGUE) * gen.SETS_PER_TYPE
-    assert abs(sets["train"] / total - 0.6) < 0.02 and abs(sets["validation"] / total - 0.2) < 0.02 and abs(sets["test"] / total - 0.2) < 0.02
+    assert (
+        abs(sets["train"] / total - 0.6) < 0.02
+        and abs(sets["validation"] / total - 0.2) < 0.02
+        and abs(sets["test"] / total - 0.2) < 0.02
+    )
 
 
-# ------------------------------------------------------------------ required composition
 def test_every_split_has_every_kind_of_pair_and_report(synthetic):
     for split in schema.EVALUATION_SPLITS:
         stats = validate.pair_stats(synthetic, split)
@@ -152,7 +150,7 @@ def test_hard_negatives_are_look_alikes_that_differ_only_in_a_distinguishing_mar
     siblings = defaultdict(set)
     for gid, members in groups.items():
         siblings[members[0]["confusable_set"]].add(gid)
-    assert all(len(g) >= 2 for g in siblings.values())          # every set has at least two look-alike objects
+    assert all(len(g) >= 2 for g in siblings.values())
     for rows in groups.values():
         assert len({r["category"] for r in rows}) == 1
 
@@ -163,11 +161,11 @@ def test_matching_reports_use_different_wording(synthetic):
         groups[r["item_group_id"]][r["role"]].append(r)
     pairs_checked = different = 0
     for g in groups.values():
-        for l in g["lost"]:
-            for f in g["found"]:
+        for lr in g["lost"]:
+            for fr in g["found"]:
                 pairs_checked += 1
-                different += (l["title"] + l["description"]).lower() != (f["title"] + f["description"]).lower()
-    assert pairs_checked > 100 and different == pairs_checked       # never an identical lost/found pair
+                different += (lr["title"] + lr["description"]).lower() != (fr["title"] + fr["description"]).lower()
+    assert pairs_checked > 100 and different == pairs_checked
 
 
 def test_found_date_is_on_or_after_the_lost_date(synthetic):
@@ -175,9 +173,9 @@ def test_found_date_is_on_or_after_the_lost_date(synthetic):
     for r in synthetic:
         groups[r["item_group_id"]][r["role"]].append(date.fromisoformat(r["event_date"]))
     for g in groups.values():
-        for l in g["lost"]:
-            for f in g["found"]:
-                assert 0 <= (f - l).days <= 4
+        for lost_date in g["lost"]:
+            for found_date in g["found"]:
+                assert 0 <= (found_date - lost_date).days <= 4
 
 
 def test_incomplete_reports_really_are_incomplete(synthetic):
@@ -191,17 +189,19 @@ def test_incomplete_reports_really_are_incomplete(synthetic):
 
 
 def test_no_text_glitches_from_templates(synthetic):
-    bad = [r["description"] for r in synthetic
-           if re.search(r"\.\.|, \.|,\.|\(\)|,\)|[{}]|  |make\.", r["description"])]
+    bad = [r["description"] for r in synthetic if re.search(r"\.\.|, \.|,\.|\(\)|,\)|[{}]|  |make\.", r["description"])]
     assert bad == []
 
 
 def test_no_article_or_plural_mistakes(synthetic):
-    """Things like 'an earphones' or 'a Anker' would be artefacts no real student writes."""
     mistakes = []
     for r in synthetic:
         text = r["description"]
-        if re.search(r"\b(a|an|this|one) (wired |over-ear )?(earphones|earbuds|headphones|spectacles|glasses|specs)\b", text, re.I):
+        if re.search(
+            r"\b(a|an|this|one) (wired |over-ear )?(earphones|earbuds|headphones|spectacles|glasses|specs)\b",
+            text,
+            re.I,
+        ):
             mistakes.append(text)
         if re.search(r"\b[Aa] [aeiou]", text) and not re.search(r"\b[Aa] (USB|uni|use|eu)", text, re.I):
             mistakes.append(text)
@@ -225,7 +225,6 @@ def test_validator_rejects_a_too_long_short_description(synthetic):
     assert any("more than 8 words" in p for p in check_eval(rows))
 
 
-# ------------------------------------------------------------------ the validator must NOTICE problems (negative tests)
 def test_validator_detects_a_confusable_set_in_two_splits(synthetic):
     rows = mutated(synthetic)
     target = next(r for r in rows if r["split"] == "train")
@@ -258,11 +257,19 @@ def test_validator_detects_a_group_split_across_splits(synthetic):
     assert any("group" in p and "disagree" in p for p in check_eval(rows))
 
 
-@pytest.mark.parametrize("column,value,fragment", [
-    ("category", "Weapons", "category"), ("location", "The moon", "location"), ("role", "stolen", "role"),
-    ("event_date", "31/12/2026", "event_date"), ("source", "real_students", "source"), ("completeness", "perfect", "completeness"),
-    ("description", "Call me 9876543210 now", "phone/ID number or email"), ("title", "mail a@b.com", "phone/ID number or email"),
-])
+@pytest.mark.parametrize(
+    "column,value,fragment",
+    [
+        ("category", "Weapons", "category"),
+        ("location", "The moon", "location"),
+        ("role", "stolen", "role"),
+        ("event_date", "31/12/2026", "event_date"),
+        ("source", "real_students", "source"),
+        ("completeness", "perfect", "completeness"),
+        ("description", "Call me 9876543210 now", "phone/ID number or email"),
+        ("title", "mail a@b.com", "phone/ID number or email"),
+    ],
+)
 def test_validator_rejects_bad_values(synthetic, column, value, fragment):
     rows = mutated(synthetic)
     rows[0][column] = value
@@ -316,14 +323,27 @@ def test_validator_requires_template_id_for_generated_rows(synthetic):
 
 def test_validator_flags_identical_lost_and_found_text():
     base = {c: "" for c in schema.COLUMNS}
-    lost = {**base, "report_id": "X1", "role": "lost", "item_group_id": "G1", "confusable_set": "C1", "category": "Other",
-            "title": "Umbrella", "description": "Red umbrella.", "location": "Library", "event_date": "2026-09-01",
-            "completeness": "complete", "source": "synthetic_handwritten", "split": "dev"}
+    lost = {
+        **base,
+        "report_id": "X1",
+        "role": "lost",
+        "item_group_id": "G1",
+        "confusable_set": "C1",
+        "category": "Other",
+        "title": "Umbrella",
+        "description": "Red umbrella.",
+        "location": "Library",
+        "event_date": "2026-09-01",
+        "completeness": "complete",
+        "source": "synthetic_handwritten",
+        "split": "dev",
+    }
     found = {**lost, "report_id": "X2", "role": "found"}
-    assert any("lost and found text are identical" in p for p in validate.check_rows([lost, found], expect_eval_splits=False))
+    assert any(
+        "lost and found text are identical" in p for p in validate.check_rows([lost, found], expect_eval_splits=False)
+    )
 
 
-# ------------------------------------------------------------------ labelled pairs (how the data will be used)
 def test_pair_labels():
     a = {"item_group_id": "G1", "confusable_set": "C1"}
     assert pairs.label_pair(a, {"item_group_id": "G1", "confusable_set": "C1"}) == "match"
@@ -353,7 +373,9 @@ def test_queries_list_true_matches_and_keep_no_match_cases(synthetic):
     by_id = {r["report_id"]: r for r in synthetic}
     for q in queries:
         for fid in q["true_matches"]:
-            assert by_id[fid]["item_group_id"] == by_id[q["query_id"]]["item_group_id"] and by_id[fid]["role"] == "found"
+            assert (
+                by_id[fid]["item_group_id"] == by_id[q["query_id"]]["item_group_id"] and by_id[fid]["role"] == "found"
+            )
     assert any(q["true_matches"] == [] for q in queries) and any(q["true_matches"] for q in queries)
 
 
@@ -363,14 +385,18 @@ def test_stats_file_is_exactly_what_the_validator_measures(synthetic):
 
 
 def test_dataset_card_quotes_the_measured_numbers(synthetic):
-    """The card's table was copied from STATS.json; this test stops it drifting away from the data."""
     card = (schema.DATASET_DIR / "README.md").read_text(encoding="utf-8")
     stats = validate.measure(synthetic)
-    assert f"{stats['reports']} reports, {stats['item_groups']} objects, {stats['confusable_sets']} confusable sets" in card
+    assert (
+        f"{stats['reports']} reports, {stats['item_groups']} objects, {stats['confusable_sets']} confusable sets"
+        in card
+    )
     for split, s in stats["by_split"].items():
         p = s["pairs"]
-        row = (f"| {split} | {s['reports']} | {s['lost']} | {s['found']} | {s['item_groups']} | {s['confusable_sets']} | {p['match']} | "
-               f"{p['hard_negative']} | {p['easy_negative']} | {p['lost_without_match']} | {p['found_without_match']} |")
+        row = (
+            f"| {split} | {s['reports']} | {s['lost']} | {s['found']} | {s['item_groups']} | {s['confusable_sets']} | {p['match']} | "
+            f"{p['hard_negative']} | {p['easy_negative']} | {p['lost_without_match']} | {p['found_without_match']} |"
+        )
         assert row in card, split
         c = s["completeness"]
         assert f"{split} {c['complete']} / {c['short']} / {c['no_attributes']} / {c['no_description']}" in card, split

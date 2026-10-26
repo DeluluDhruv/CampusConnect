@@ -1,5 +1,3 @@
-"""Shapes and validation rules for report requests and responses. The browser is never trusted:
-everything is checked again here, and the owner is never taken from the request."""
 import re
 from datetime import date, datetime, timedelta
 from typing import Literal
@@ -11,7 +9,7 @@ from core.constants import CATEGORIES, DEFAULT_PAGE_SIZE, LOCATIONS, MAX_PAGE_SI
 CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 EMAIL_LIKE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 LONG_NUMBER = re.compile(r"\d{9,}")
-MAX_AGE_DAYS = 730  # reports can describe things lost/found up to two years ago
+MAX_AGE_DAYS = 730
 
 
 def _text(value: str, label: str, minimum: int, maximum: int) -> str:
@@ -19,29 +17,29 @@ def _text(value: str, label: str, minimum: int, maximum: int) -> str:
     if CONTROL_CHARS.search(value):
         raise ValueError(f"{label} contains characters that are not allowed.")
     if len(value) < minimum:
-        raise ValueError(f"{label} must be at least {minimum} characters." if minimum > 1 else f"Enter {label.lower()}.")
+        raise ValueError(
+            f"{label} must be at least {minimum} characters." if minimum > 1 else f"Enter {label.lower()}."
+        )
     if len(value) > maximum:
         raise ValueError(f"{label} must be {maximum} characters or fewer.")
     return value
 
 
 def _no_sensitive_identifiers(value: str, label: str) -> str:
-    """Public text must not carry phone numbers, ID numbers or email addresses (a simple safety check, not perfect)."""
     squeezed = re.sub(r"[\s\-.]", "", value)
     if LONG_NUMBER.search(squeezed) or EMAIL_LIKE.search(value):
-        raise ValueError(f"{label} looks like it contains a phone number, ID number or email address. Please leave those out.")
+        raise ValueError(
+            f"{label} looks like it contains a phone number, ID number or email address. Please leave those out."
+        )
     return value
 
 
 def _contains_answer(question: str, answer: str) -> bool:
-    """True if the public question gives the private answer away (a simple check: the answer appears inside the question)."""
     a, q = re.sub(r"\s+", " ", answer.strip().lower()), re.sub(r"\s+", " ", question.strip().lower())
     return len(a) >= 3 and a in q
 
 
 class _ReportFields(BaseModel):
-    """Field rules shared by create and update."""
-
     @field_validator("title", check_fields=False)
     @classmethod
     def _title(cls, v):
@@ -64,12 +62,11 @@ class _ReportFields(BaseModel):
     def _private(cls, v):
         if v is None or not v.strip():
             return None
-        return _text(v, "The private detail", 3, 200)  # kept private, so identifiers are not blocked here
+        return _text(v, "The private detail", 3, 200)
 
     @field_validator("verification_question", check_fields=False)
     @classmethod
     def _question(cls, v):
-        """A short PUBLIC question asked of claimants. It must not carry phone/ID numbers or email addresses."""
         if v is None or not v.strip():
             return None
         return _no_sensitive_identifiers(_text(v, "The verification question", 5, 200), "The verification question")
@@ -102,7 +99,7 @@ class _ReportFields(BaseModel):
 
 
 class ReportCreate(_ReportFields):
-    model_config = ConfigDict(extra="forbid")  # an injected "user_id", "status" or "id" is refused, not ignored
+    model_config = ConfigDict(extra="forbid")
 
     report_type: Literal["lost", "found"]
     title: str
@@ -122,13 +119,16 @@ class ReportCreate(_ReportFields):
             raise ValueError("The private verification detail is only for found reports.")
         if self.report_type == "lost" and self.verification_question:
             raise ValueError("The verification question is only for found reports.")
-        if self.verification_question and self.private_verification_detail and _contains_answer(self.verification_question, self.private_verification_detail):
+        if (
+            self.verification_question
+            and self.private_verification_detail
+            and _contains_answer(self.verification_question, self.private_verification_detail)
+        ):
             raise ValueError("The verification question must not contain the private answer.")
         return self
 
 
 class ReportUpdate(_ReportFields):
-    """Partial update: send only the fields you want to change. The type and status cannot be changed here."""
     model_config = ConfigDict(extra="forbid")
 
     title: str | None = None
@@ -153,11 +153,10 @@ class ReportUpdate(_ReportFields):
 class StatusChange(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    status: Literal["open", "resolved", "closed"]  # "claim_pending" is set only by the claims workflow (later)
+    status: Literal["open", "resolved", "closed"]
 
 
 class ReportQuery(BaseModel):
-    """Validated search/filter/pagination parameters (from the URL query string)."""
     model_config = ConfigDict(extra="forbid")
 
     q: str | None = Field(default=None, max_length=100)
@@ -215,8 +214,8 @@ class ReportDetail(ReportSummary):
     updated_at: datetime
     resolved_at: datetime | None = None
     is_owner: bool = False
-    private_verification_detail: str | None = None  # ONLY ever filled in for the owner
-    verification_question: str | None = None        # public: it is the question claimants are asked (the answer is private)
+    private_verification_detail: str | None = None
+    verification_question: str | None = None
 
 
 class ReportDetailData(BaseModel):

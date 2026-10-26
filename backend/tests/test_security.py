@@ -1,5 +1,10 @@
 from core.security import (
-    default_hasher, hash_password, hash_token, needs_rehash, new_session_token, verify_password,
+    default_hasher,
+    hash_password,
+    hash_token,
+    needs_rehash,
+    new_session_token,
+    verify_password,
 )
 from fakes import FAST_HASHER
 

@@ -19,7 +19,6 @@ const FIELD_ID = {
 
 const looksSensitive = (text) => LONG_NUMBER.test(text.replace(/[\s\-.]/g, '')) || EMAIL_LIKE.test(text)
 
-// Quick checks for fast feedback. The server enforces every rule again: the browser is never trusted.
 function validate(f, type, photo) {
   const e = {}
   const title = f.title.trim()
@@ -55,14 +54,6 @@ function validate(f, type, photo) {
   return e
 }
 
-/**
- * One form for creating AND editing a report.
- *  - type:      'lost' | 'found' (in edit mode it is fixed)
- *  - onTypeChange: provided only when the type may be switched (create mode)
- *  - initial:   starting values in edit mode
- *  - existingPhotoId: id of a report that already has a photo (edit mode)
- *  - onSubmit({ type, fields, photo, removePhoto }): async; throw an ApiError to show server messages
- */
 export default function ReportForm({ type, onTypeChange, initial, existingPhotoId, submitLabel, onSubmit }) {
   const [form, setForm] = useState({ ...EMPTY, ...initial })
   const [photo, setPhoto] = useState(null)
@@ -81,7 +72,7 @@ export default function ReportForm({ type, onTypeChange, initial, existingPhotoI
   }, [photo])
 
   const errorKeys = Object.keys(errors).filter((k) => errors[k])
-  useEffect(() => { if (errorKeys.length || formError) summaryRef.current?.focus() }, [errors, formError]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (errorKeys.length || formError) summaryRef.current?.focus() }, [errors, formError])
 
   const update = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }))

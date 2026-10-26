@@ -1,6 +1,3 @@
-"""Checks how the MySQL store BEHAVES using a fake cursor: parameterised SQL and safe error mapping.
-This does not run SQL against MySQL (the live version is in test_live_auth.py and is skipped for now).
-"""
 from datetime import datetime
 
 import mysql.connector
@@ -27,7 +24,14 @@ class FakeCursor:
             raise self.conn.fail_with
 
     def fetchone(self):
-        return {"id": 7, "email": "a@x.test", "password_hash": SECRET_HASH, "display_name": "A", "role": "student", "is_active": 1}
+        return {
+            "id": 7,
+            "email": "a@x.test",
+            "password_hash": SECRET_HASH,
+            "display_name": "A",
+            "role": "student",
+            "is_active": 1,
+        }
 
 
 class FakeConn:
@@ -62,8 +66,9 @@ def store_with(conn):
 
 
 def create(store):
-    return store.create_user_with_session(email="a@x.test", password_hash=SECRET_HASH, display_name="A",
-                                          token_hash="t" * 64, expires_at=WHEN)
+    return store.create_user_with_session(
+        email="a@x.test", password_hash=SECRET_HASH, display_name="A", token_hash="t" * 64, expires_at=WHEN
+    )
 
 
 def test_values_are_passed_as_parameters_never_inside_the_sql_text():
@@ -72,7 +77,7 @@ def test_values_are_passed_as_parameters_never_inside_the_sql_text():
     for sql, params in conn.executed:
         assert SECRET_HASH not in sql and "a@x.test" not in sql
         assert sql.count("%s") == len(params)
-    assert conn.events == ["commit", "close"]  # user and session saved together
+    assert conn.events == ["commit", "close"]
 
 
 def test_duplicate_email_becomes_email_taken_and_is_rolled_back():
@@ -83,15 +88,19 @@ def test_duplicate_email_becomes_email_taken_and_is_rolled_back():
 
 
 def test_other_integrity_errors_are_not_mistaken_for_duplicates():
-    conn = FakeConn(mysql.connector.IntegrityError(msg="Cannot add foreign key", errno=errorcode.ER_NO_REFERENCED_ROW_2))
+    conn = FakeConn(
+        mysql.connector.IntegrityError(msg="Cannot add foreign key", errno=errorcode.ER_NO_REFERENCED_ROW_2)
+    )
     with pytest.raises(AppError) as err:
         create(store_with(conn))
     assert err.value.code == "database_unavailable" and not isinstance(err.value, EmailTaken)
 
 
 def test_missing_table_gives_a_friendly_not_ready_error():
-    conn = FakeConn(mysql.connector.ProgrammingError(msg="Table 'x.sessions' doesn't exist", errno=errorcode.ER_NO_SUCH_TABLE))
+    conn = FakeConn(
+        mysql.connector.ProgrammingError(msg="Table 'x.sessions' doesn't exist", errno=errorcode.ER_NO_SUCH_TABLE)
+    )
     with pytest.raises(AppError) as err:
         store_with(conn).get_session("t" * 64)
     assert err.value.status_code == 503 and err.value.code == "database_not_ready"
-    assert "sessions" not in err.value.message  # no internal table names for users
+    assert "sessions" not in err.value.message

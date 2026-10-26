@@ -7,7 +7,6 @@ import { getSuggestions } from '../services/reportsService.js'
 
 const percent = (x) => `${Math.round(x * 100)}%`
 
-/** One suggested report. The score is wording similarity, NOT a probability, and is shown that way. */
 export function SuggestionItem({ s }) {
   return (
     <li className="match-item">
@@ -29,7 +28,6 @@ export function SuggestionItem({ s }) {
   )
 }
 
-/** Possible matches for ONE of my open reports, loaded from the backend. Read-only: nothing here approves or changes anything. */
 export default function SuggestionsPanel({ reportId }) {
   const [state, setState] = useState({ status: 'loading', data: null, error: '' })
   const [attempt, setAttempt] = useState(0)

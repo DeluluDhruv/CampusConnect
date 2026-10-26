@@ -10,7 +10,6 @@ const SINCE_OPTIONS = [
   { value: '90', label: 'Last 90 days' },
 ]
 
-// Controlled toolbar: it shows `filters` and reports changes through onChange.
 export default function SearchFilterBar({ filters, onChange, onClear, hasFilters }) {
   const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value })
   return (

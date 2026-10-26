@@ -11,7 +11,7 @@ export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const goTo = location.state?.from || '/dashboard' // where the user was heading before being sent here
+  const goTo = location.state?.from || '/dashboard'
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -39,11 +39,11 @@ export default function Login() {
       await login({ email: identifier.trim(), password })
       navigate(goTo, { replace: true })
     } catch (err) {
-      setPassword('') // never keep a rejected password around
+      setPassword('')
       if (err.code === 'validation_error') {
         setErrors({ identifier: err.fieldMessage('email'), password: err.fieldMessage('password') })
       } else {
-        showFormError(err.message) // wrong credentials, database offline, server unreachable...
+        showFormError(err.message)
       }
     } finally {
       setSubmitting(false)

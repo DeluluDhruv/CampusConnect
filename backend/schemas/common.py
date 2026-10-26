@@ -1,4 +1,3 @@
-"""Pydantic models describing the JSON the API returns (also used for the /docs page)."""
 from pydantic import BaseModel
 
 

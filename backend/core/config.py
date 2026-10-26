@@ -1,7 +1,3 @@
-"""Settings read from environment variables (and from backend/.env during development).
-
-Rule: error messages may name a missing *variable*, but never print a *value*.
-"""
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -14,12 +10,10 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 
 
-class ConfigError(Exception):
-    """Configuration is missing or invalid. The message is safe to show (no secret values)."""
+class ConfigError(Exception): ...
 
 
 def load_environment() -> None:
-    """Load backend/.env into the process environment. Real environment variables win."""
     load_dotenv(BACKEND_DIR / ".env", override=False)
 
 
@@ -33,20 +27,22 @@ class DatabaseSettings:
     pool_size: int = 5
     connect_timeout: int = 5
 
-    def __repr__(self) -> str:  # never leak the password in logs or tracebacks
-        return (f"DatabaseSettings(host={self.host!r}, port={self.port}, name={self.name!r}, "
-                f"user={self.user!r}, password='***')")
+    def __repr__(self) -> str:
+        return (
+            f"DatabaseSettings(host={self.host!r}, port={self.port}, name={self.name!r}, "
+            f"user={self.user!r}, password='***')"
+        )
 
 
 @dataclass(frozen=True)
 class Settings:
     app_env: str
     cors_origins: tuple[str, ...]
-    db: DatabaseSettings | None  # None when database settings are missing or invalid
-    db_error: str | None         # safe explanation shown by /api/health/db
-    session_lifetime_hours: int = 168  # a login lasts 7 days, then the user must log in again
-    cookie_secure: bool = False        # True in production: the cookie is only sent over HTTPS
-    upload_dir: Path = BACKEND_DIR / "uploads"  # where processed photos are stored
+    db: DatabaseSettings | None
+    db_error: str | None
+    session_lifetime_hours: int = 168
+    cookie_secure: bool = False
+    upload_dir: Path = BACKEND_DIR / "uploads"
 
 
 def _int(env: Mapping[str, str], key: str, default: int, minimum: int, maximum: int) -> int:
@@ -65,11 +61,14 @@ def _int(env: Mapping[str, str], key: str, default: int, minimum: int, maximum: 
 def load_database_settings(
     env: Mapping[str, str], user_key: str = "DB_USER", password_key: str = "DB_PASSWORD"
 ) -> DatabaseSettings:
-    """Build database settings or raise ConfigError naming what is missing (never values)."""
     required = ["DB_HOST", "DB_NAME", user_key, password_key]
     missing = [k for k in required if not env.get(k, "").strip()]
     if missing:
-        raise ConfigError("Missing database settings: " + ", ".join(missing) + ". Copy backend/.env.example to backend/.env and fill it in.")
+        raise ConfigError(
+            "Missing database settings: "
+            + ", ".join(missing)
+            + ". Copy backend/.env.example to backend/.env and fill it in."
+        )
     return DatabaseSettings(
         host=env["DB_HOST"].strip(),
         port=_int(env, "DB_PORT", 3306, 1, 65535),
@@ -94,9 +93,16 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     try:
         lifetime = _int(env, "SESSION_LIFETIME_HOURS", 168, 1, 24 * 90)
     except ConfigError:
-        lifetime = 168  # invalid value: fall back to the safe default
+        lifetime = 168
     upload_dir = Path(env.get("UPLOAD_DIR", "uploads").strip() or "uploads")
     if not upload_dir.is_absolute():
         upload_dir = BACKEND_DIR / upload_dir
-    return Settings(app_env=app_env, cors_origins=origins, db=db, db_error=db_error,
-                    session_lifetime_hours=lifetime, cookie_secure=cookie_secure, upload_dir=upload_dir)
+    return Settings(
+        app_env=app_env,
+        cors_origins=origins,
+        db=db,
+        db_error=db_error,
+        session_lifetime_hours=lifetime,
+        cookie_secure=cookie_secure,
+        upload_dir=upload_dir,
+    )
