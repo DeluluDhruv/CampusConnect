@@ -1,0 +1,6 @@
+http://localhost:5173/
+
+
+cd "D:\Development\Projects\Mini Projects\Campus Connect\backend"; .\.venv\Scripts\python.exe -m uvicorn main:app --port 8000
+
+cd "D:\Development\Projects\Mini Projects\Campus Connect\frontend"; npm.cmd run dev
